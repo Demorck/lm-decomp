@@ -57,24 +57,22 @@ void DustBase::init(u16 dustUnk1Count, u16 dustUnk2Count) {
     }
 
     dustUnk2 = mDustUnk2;
-    for (u8 i = 0; i < dustUnk2Count - 1; i++) {
+    for (u8 i = 0; i < dustUnk2Count - 1; i++, dustUnk2++, nextUnk2++) {
         dustUnk2->mNext = nextUnk2;
         nextUnk2->mPrev = dustUnk2;
-        dustUnk2++;
-        nextUnk2++;
     }
+
     dustUnk2->mNext = _064.mHead;
     _064.mHead->mPrev = dustUnk2;
 
     _00c.mHead = &_00c.mSentinel;
     _00c.mHead->mNext = dustUnk1;
     dustUnk1->mPrev = _00c.mHead;
-    for (u16 i = 0; i < dustUnk1Count - 1; i++) {
+    for (u16 i = 0; i < dustUnk1Count - 1; i++, dustUnk1++, nextUnk1++) {
         dustUnk1->mNext = nextUnk1;
         nextUnk1->mPrev = dustUnk1;
-        dustUnk1++;
-        nextUnk1++;
     }
+    
     dustUnk1->mNext = _00c.mHead;
     _00c.mHead->mPrev = dustUnk1;
 }
@@ -91,6 +89,14 @@ DustUnk1* DustBase::popLast_00c() {
     return nullptr;
 }
 
+bool DustBase::appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1) {
+    if (unk1 != nullptr) {
+        unk2->mDustUnk1List.append(unk1);
+        return true;
+    }
+    return false;
+}
+
 DustUnk2* DustBase::popLast_064() {
     DustUnk2* unk2;
     if ((unk2 = _064.mHead->mPrev) != _064.mHead) {
@@ -103,6 +109,24 @@ DustUnk2* DustBase::popLast_064() {
     return nullptr;
 }
 
+void DustBase::swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b) {
+    a->mPrev->mNext = b;
+    b->mNext->mPrev = a;
+
+    DustUnk2* aPrev = a->mPrev;
+    a->mNext = b->mNext;
+    a->mPrev = b;
+    b->mNext = a;
+    b->mPrev = aPrev;
+}
+
 void DustBase::fn_8012B308(DustUnk2* dustUnk2) {
     dustUnk2->_2E = 0;
+}
+
+
+// For DustUnk2->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
+f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
+    f32 x = b * a;
+    return c + x;
 }

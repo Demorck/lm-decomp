@@ -8,6 +8,28 @@
 
 struct Unk450 {
     /* 0x00 */ Vec* mPos;
+    /* 0x04 */ Vec _04;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ f32 _18;
+    /* 0x1C */ void* _1C;
+    /* 0x20 */ void* _20;
+    /* 0x24 */ f32 _24;
+    /* 0x28 */ f32 _28;
+    /* 0x2C */ Vec _2C;
+    /* 0x38 */ void* _38;
+    /* 0x3C */ void* _3C;
+    /* 0x40 */ f32 _40;
+    /* 0x44 */ f32 _44;
+    /* 0x48 */ f32 _48;
+    /* 0x4C */ f32 _4C;
+    /* 0x50 */ u32 _50;
+    /* 0x54 */ f32 _54;
+    /* 0x58 */ u8 _58;
+    /* 0x59 */ u8 _59;
+    /* 0x5A */ bool _5A;
+    /* 0x5B */ u8 _5B;
+    /* 0x5C */ u8 _5C;
 };
 
 struct DustUnk1 {
@@ -75,6 +97,16 @@ struct GrainParam {
     /* 0xA4 */ f32 _A4;
 };
 
+struct Unk3DC {
+    Unk3DC();
+
+    /* 0x00 */ u8 _00[0x74];
+};
+
+class DustBase;
+typedef void (DustBase::*DustPTMFPlaceholder)();
+typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
+
 struct DustUnk2 {
     /* 0x000 */ u8 _000[0x0C];
     /* 0x00C */ Vec _0C;
@@ -94,16 +126,16 @@ struct DustUnk2 {
     /* 0x140 */ DustUnk2* mNext;
     /* 0x144 */ DustUnk2* mPrev;
     /* 0x148 */ Unk450* _148;
-    /* 0x14C */ void* _ptmf14c;
-    /* 0x158 */ void* _ptmf158;
-    /* 0x164 */ void* _ptmf164;
-    /* 0x170 */ void* _ptmf170;
-    /* 0x17C */ void* _ptmf17c;
+    /* 0x14C */ DustPTMFPlaceholder _ptmf14c;
+    /* 0x158 */ DustPTMFPlaceholder _ptmf158;
+    /* 0x164 */ DustPTMFPlaceholder _ptmf164;
+    /* 0x170 */ DustPTMFPlaceholder _ptmf170;
+    /* 0x17C */ DustPTMFPlaceholder _ptmf17c;
     /* 0x188 */ Vec _188;
     /* 0x194 */ Vec _194;
     /* 0x1A0 */ Vec _1A0;
     /* 0x1AC */ s32 _1ac;
-    /* 0x1B0 */ void* _ptmf1B0;
+    /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
     /* 0x1B4 */ u8 _1B4;
 };
 
@@ -114,7 +146,9 @@ public:
 
     void init(u16 dustUnk1Count, u16 dustUnk2Count);
     DustUnk1* popLast_00c();
+    bool appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1);
     DustUnk2* popLast_064();
+    void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
     void fn_8012B308(DustUnk2* dustUnk2);
     bool fn_8012F9C8(DustUnk2* dustUnk2);
 
@@ -125,9 +159,9 @@ protected:
     /* 0x00C */ saGrainList<DustUnk1> _00c;
     /* 0x064 */ saGrainList<DustUnk2> _064;
     /* 0x220 */ saGrainList<DustUnk2> _220;
-    /* 0x3DC */ void* _3DC;
+    /* 0x3DC */ Unk3DC _3DC;
     /* 0x450 */ Unk450* _450;
-    /* 0x454 */ void* _454;
+    /* 0x454 */ Unk450* _454;
 };
 
 #endif

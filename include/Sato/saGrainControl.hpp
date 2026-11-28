@@ -11,6 +11,14 @@ struct saGrainList {
         mHead->mPrev = mHead;
     }
 
+    void append(T* node) {
+        T* head = mHead;
+        node->mNext = head;
+        node->mPrev = head->mPrev;
+        head->mPrev->mNext = node;
+        head->mPrev = node;
+    }
+
     T mSentinel;
     T* mHead;
 };
