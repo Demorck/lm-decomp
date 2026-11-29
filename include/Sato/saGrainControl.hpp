@@ -19,6 +19,18 @@ struct saGrainList {
         head->mPrev = node;
     }
 
+    void pushLast(T* node) {
+        node->mNext = mHead;
+        node->mPrev = mHead->mPrev;
+        mHead->mPrev->mNext = node;
+        mHead->mPrev = node;
+    }
+
+    static void unlink(T* node) {
+        node->mPrev->mNext = node->mNext;
+        node->mNext->mPrev = node->mPrev;
+    }
+
     T mSentinel;
     T* mHead;
 };

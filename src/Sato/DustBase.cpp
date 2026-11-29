@@ -1,4 +1,5 @@
 #include "Sato/DustBase.hpp"
+#include "Sato/saGrainControl.hpp"
 #include "types.h"
 
 
@@ -39,6 +40,7 @@ static GrainParam sGrainParamTable[17] = {
     {{8.0f, 8.0f, 8.0f}, 0.64f, 36, 30.0f, 0.19f, -0.01f, 0.94f, 0.94f, -1, 17, 0.22f, 0, 1, {0.0f, 0.0f, 0.0f}, 4.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0xFF, 0x81, 0x00, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
 
+DustBase::DustBase() : _008(false) {}
 
 void DustBase::init(u16 dustUnk1Count, u16 dustUnk2Count) {
     DustUnk1* dustUnk1 = mDustUnk1;
@@ -97,6 +99,11 @@ bool DustBase::appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1) {
     return false;
 }
 
+void DustBase::fn_80127AA8(DustUnk1* unk1) {
+    saGrainList<DustUnk1>::unlink(unk1);
+    _00c.pushLast(unk1);
+}
+
 DustUnk2* DustBase::popLast_064() {
     DustUnk2* unk2;
     if ((unk2 = _064.mHead->mPrev) != _064.mHead) {
@@ -130,3 +137,6 @@ f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
     f32 x = b * a;
     return c + x;
 }
+
+
+Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}

@@ -100,7 +100,10 @@ struct GrainParam {
 struct Unk3DC {
     Unk3DC();
 
-    /* 0x00 */ u8 _00[0x74];
+    /* 0x00 */ u8 _00[0x0C];
+    /* 0x0C */ f32 _0C;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ u8 _14[0x60];
 };
 
 class DustBase;
@@ -147,6 +150,7 @@ public:
     void init(u16 dustUnk1Count, u16 dustUnk2Count);
     DustUnk1* popLast_00c();
     bool appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1);
+    void fn_80127AA8(DustUnk1* unk1);
     DustUnk2* popLast_064();
     void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
     void fn_8012B308(DustUnk2* dustUnk2);
