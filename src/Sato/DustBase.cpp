@@ -48,11 +48,11 @@ void DustBase::init(u16 dustUnk1Count, u16 dustUnk2Count) {
     DustUnk1* nextUnk1 = dustUnk1 + 1;
     DustUnk2* nextUnk2 = dustUnk2 + 1;
 
-    _220.init();
+    mActiveDustUnk2.init();
 
-    _064.mHead = &_064.mSentinel;
-    _064.mHead->mNext = dustUnk2;
-    dustUnk2->mPrev = _064.mHead;
+    mFreeDustUnk2.mHead = &mFreeDustUnk2.mSentinel;
+    mFreeDustUnk2.mHead->mNext = dustUnk2;
+    dustUnk2->mPrev = mFreeDustUnk2.mHead;
     for (u16 i = 0; i < dustUnk2Count; i++) {
         dustUnk2[i].mDustUnk1List.init();
         fn_8012B308(&dustUnk2[i]);
@@ -64,26 +64,26 @@ void DustBase::init(u16 dustUnk1Count, u16 dustUnk2Count) {
         nextUnk2->mPrev = dustUnk2;
     }
 
-    dustUnk2->mNext = _064.mHead;
-    _064.mHead->mPrev = dustUnk2;
+    dustUnk2->mNext = mFreeDustUnk2.mHead;
+    mFreeDustUnk2.mHead->mPrev = dustUnk2;
 
-    _00c.mHead = &_00c.mSentinel;
-    _00c.mHead->mNext = dustUnk1;
-    dustUnk1->mPrev = _00c.mHead;
+    mFreeDustUnk1.mHead = &mFreeDustUnk1.mSentinel;
+    mFreeDustUnk1.mHead->mNext = dustUnk1;
+    dustUnk1->mPrev = mFreeDustUnk1.mHead;
     for (u16 i = 0; i < dustUnk1Count - 1; i++, dustUnk1++, nextUnk1++) {
         dustUnk1->mNext = nextUnk1;
         nextUnk1->mPrev = dustUnk1;
     }
     
-    dustUnk1->mNext = _00c.mHead;
-    _00c.mHead->mPrev = dustUnk1;
+    dustUnk1->mNext = mFreeDustUnk1.mHead;
+    mFreeDustUnk1.mHead->mPrev = dustUnk1;
 }
 
 DustUnk1* DustBase::popLast_00c() {
     DustUnk1* unk1;
-    if ((unk1 = _00c.mHead->mPrev) != _00c.mHead) {
-        unk1->mPrev->mNext = _00c.mHead;
-        _00c.mHead->mPrev = unk1->mPrev;
+    if ((unk1 = mFreeDustUnk1.mHead->mPrev) != mFreeDustUnk1.mHead) {
+        unk1->mPrev->mNext = mFreeDustUnk1.mHead;
+        mFreeDustUnk1.mHead->mPrev = unk1->mPrev;
 
         return unk1;
     }
@@ -99,21 +99,51 @@ bool DustBase::appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1) {
     return false;
 }
 
-void DustBase::fn_80127AA8(DustUnk1* unk1) {
+void DustBase::freeDustUnk1(DustUnk1* unk1) {
     saGrainList<DustUnk1>::unlink(unk1);
-    _00c.pushLast(unk1);
+    mFreeDustUnk1.pushLast(unk1);
 }
 
 DustUnk2* DustBase::popLast_064() {
     DustUnk2* unk2;
-    if ((unk2 = _064.mHead->mPrev) != _064.mHead) {
-        unk2->mPrev->mNext = _064.mHead;
-        _064.mHead->mPrev = unk2->mPrev;
+    if ((unk2 = mFreeDustUnk2.mHead->mPrev) != mFreeDustUnk2.mHead) {
+        unk2->mPrev->mNext = mFreeDustUnk2.mHead;
+        mFreeDustUnk2.mHead->mPrev = unk2->mPrev;
 
         return unk2;
     }
 
     return nullptr;
+}
+
+DustUnk2* DustBase::pushFirst_220(DustUnk2* node) {
+    if (node != nullptr) {
+        node->mNext = mActiveDustUnk2.mHead;
+        node->mPrev = mActiveDustUnk2.mHead->mPrev;
+        node->mPrev->mNext = node;
+        mActiveDustUnk2.mHead->mPrev = node;
+        return node;
+    }
+
+    return nullptr;
+}
+
+void DustBase::fn_80127B5C(DustUnk2* node) {
+    DustUnk1* current = node->mDustUnk1List.mHead->mNext;
+    if (current != node->mDustUnk1List.mHead) {
+        do {
+            DustUnk1* next = current->mNext;
+            freeDustUnk1(current);
+            current = next;
+        } while (current != node->mDustUnk1List.mHead);
+    }
+
+    node->mPrev->mNext = node->mNext;
+    node->mNext->mPrev = node->mPrev;
+    node->mNext = mFreeDustUnk2.mHead;
+    node->mPrev = mFreeDustUnk2.mHead->mPrev;
+    mFreeDustUnk2.mHead->mPrev->mNext = node;
+    mFreeDustUnk2.mHead->mPrev = node;
 }
 
 void DustBase::swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b) {

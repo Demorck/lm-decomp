@@ -10,8 +10,8 @@ void Dust::fn_8012fc50() {
     if (_458 != 0) return;
     fn_8012E350();
 
-    DustUnk2* current = _220.mHead->mNext;
-    if (current != _220.mHead) {
+    DustUnk2* current = mActiveDustUnk2.mHead->mNext;
+    if (current != mActiveDustUnk2.mHead) {
         do {
             DustUnk2* next = current->mNext;
             if ((*fn_8001CEAC(current->_30, 0) & 1) == 0) {
@@ -23,7 +23,7 @@ void Dust::fn_8012fc50() {
             } else {
                 current = next;
             }
-        } while (current != _220.mHead);
+        } while (current != mActiveDustUnk2.mHead);
     }
 
     fn_80127C08();

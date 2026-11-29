@@ -150,8 +150,10 @@ public:
     void init(u16 dustUnk1Count, u16 dustUnk2Count);
     DustUnk1* popLast_00c();
     bool appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1);
-    void fn_80127AA8(DustUnk1* unk1);
+    void freeDustUnk1(DustUnk1* unk1);
     DustUnk2* popLast_064();
+    DustUnk2* pushFirst_220(DustUnk2* node);
+    void fn_80127B5C(DustUnk2* node);
     void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
     void fn_8012B308(DustUnk2* dustUnk2);
     bool fn_8012F9C8(DustUnk2* dustUnk2);
@@ -160,9 +162,9 @@ protected:
     /* 0x000 */ DustUnk2* mDustUnk2;
     /* 0x004 */ DustUnk1* mDustUnk1;
     /* 0x008 */ u8 _008;
-    /* 0x00C */ saGrainList<DustUnk1> _00c;
-    /* 0x064 */ saGrainList<DustUnk2> _064;
-    /* 0x220 */ saGrainList<DustUnk2> _220;
+    /* 0x00C */ saGrainList<DustUnk1> mFreeDustUnk1;
+    /* 0x064 */ saGrainList<DustUnk2> mFreeDustUnk2;
+    /* 0x220 */ saGrainList<DustUnk2> mActiveDustUnk2;
     /* 0x3DC */ Unk3DC _3DC;
     /* 0x450 */ Unk450* _450;
     /* 0x454 */ Unk450* _454;
