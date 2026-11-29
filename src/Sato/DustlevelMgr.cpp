@@ -4,7 +4,6 @@
 #include <dolphin/mtx.h>
 
 u16* fn_8001CEAC(u32, u32);
-void fn_80127C08();
 
 void Dust::fn_8012fc50() {
     if (_458 != 0) return;
@@ -26,7 +25,7 @@ void Dust::fn_8012fc50() {
         } while (current != mActiveDustUnk2.mHead);
     }
 
-    fn_80127C08();
+    sortActiveDustUnk2();
 }
 
 u32 DustlevelMgr::fn_801300B8() {

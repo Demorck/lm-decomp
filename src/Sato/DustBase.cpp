@@ -146,6 +146,26 @@ void DustBase::fn_80127B5C(DustUnk2* node) {
     mFreeDustUnk2.mHead->mPrev = node;
 }
 
+void DustBase::sortActiveDustUnk2() {
+    DustUnk2* node = mActiveDustUnk2.mHead->mNext;
+    if (node == mActiveDustUnk2.mHead) return;
+
+    node = node->mNext;
+    if (node == mActiveDustUnk2.mHead) return;
+
+    DustUnk2* next = node;
+    DustUnk2* current = node;
+
+    while (current != mActiveDustUnk2.mHead) {
+        while (current->mPrev->_1A0.z > current->_1A0.z) {
+            swapAdjacentDustUnk2(current->mPrev, current);
+            if (current->mPrev == mActiveDustUnk2.mHead) break;
+        }
+        next = next->mNext;
+        current = next;
+    }
+}
+
 void DustBase::swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b) {
     a->mPrev->mNext = b;
     b->mNext->mPrev = a;

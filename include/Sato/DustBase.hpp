@@ -154,6 +154,7 @@ public:
     DustUnk2* popLast_064();
     DustUnk2* pushFirst_220(DustUnk2* node);
     void fn_80127B5C(DustUnk2* node);
+    void sortActiveDustUnk2();
     void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
     void fn_8012B308(DustUnk2* dustUnk2);
     bool fn_8012F9C8(DustUnk2* dustUnk2);
