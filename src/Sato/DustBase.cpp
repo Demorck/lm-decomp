@@ -207,15 +207,15 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
         (this->*func)(emitter, grain);
 
         Vec vec = {0.0f, 0.0f, 0.0f};
-        vec.x = emitter->_18.x + param->_00.x * RANDS();
-        vec.y = emitter->_18.y + param->_00.y * RANDS();
-        vec.z = emitter->_18.z + param->_00.z * RANDS();
+        vec.x = emitter->mInitVel.x + param->mVelRange.x * RANDS();
+        vec.y = emitter->mInitVel.y + param->mVelRange.y * RANDS();
+        vec.z = emitter->mInitVel.z + param->mVelRange.z * RANDS();
 
         grain->mAccel = gZeroVec;
         grain->mVel = vec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
-        grain->_26 = 65535.0f * RANDF();
+        grain->mSinAngle = 65535.0f * RANDF();
         grain->_28 = param->_40 * RANDS();
         grain->_2C = 360.0f * RANDF();
         grain->_30 = 0.0f;
@@ -242,15 +242,15 @@ bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
         grain->mPos = emitter->_1A0;
 
         Vec vec = {0.0f, 0.0f, 0.0f};
-        vec.x = emitter->_18.x + param->_7C * RANDS();
-        vec.y = emitter->_18.y + param->_80 * RANDS();
-        vec.z = emitter->_18.z + param->_84 * RANDS();
+        vec.x = emitter->mInitVel.x + param->_7C * RANDS();
+        vec.y = emitter->mInitVel.y + param->_80 * RANDS();
+        vec.z = emitter->mInitVel.z + param->_84 * RANDS();
 
         grain->mVel = vec;
         grain->mAccel = gZeroVec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
-        grain->_26 = 65535.0f * RANDF();
+        grain->mSinAngle = 65535.0f * RANDF();
         f32 s = RANDS();
         grain->_28 = param->_40 * s;
         grain->_2C = 360.0f * RANDF();
@@ -301,8 +301,8 @@ BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
             grain->_44 = 2;
         }
 
-        grain->_26 += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->_26 >> 4];
+        grain->mSinAngle += param->_48;
+        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;

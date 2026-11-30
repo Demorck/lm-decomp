@@ -37,7 +37,7 @@ struct DustGrain {
     /* 0x0C */ Vec mAccel;
     /* 0x18 */ Vec mVel;
     /* 0x24 */ s16 mLifeTime;
-    /* 0x26 */ u16 _26;
+    /* 0x26 */ u16 mSinAngle;
     /* 0x28 */ f32 _28;
     /* 0x2C */ f32 _2C;
     /* 0x30 */ f32 _30;
@@ -52,7 +52,7 @@ struct DustGrain {
 };
 
 struct GrainParam {
-    /* 0x00 */ Vec _00;
+    /* 0x00 */ Vec mVelRange;
     /* 0x0C */ f32 _0C;
     /* 0x10 */ s16 mLifeTime;
     /* 0x14 */ f32 _14;
@@ -117,7 +117,7 @@ typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 struct DustEmitter {
     /* 0x000 */ u8 _000[0x0C];
     /* 0x00C */ Vec _0C;
-    /* 0x018 */ Vec _18;
+    /* 0x018 */ Vec mInitVel;
     /* 0x024 */ f32 _24;
     /* 0x028 */ f32 _28;
     /* 0x02C */ s16 _2C;
