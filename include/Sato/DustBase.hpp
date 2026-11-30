@@ -36,7 +36,7 @@ struct DustUnk1 {
     /* 0x00 */ Vec _00;
     /* 0x0C */ Vec _0C;
     /* 0x18 */ Vec _18;
-    /* 0x24 */ s16 _24;
+    /* 0x24 */ s16 mLifeTime;
     /* 0x26 */ u16 _26;
     /* 0x28 */ f32 _28;
     /* 0x2C */ f32 _2C;
@@ -44,7 +44,7 @@ struct DustUnk1 {
     /* 0x34 */ f32 _34;
     /* 0x38 */ f32 _38;
     /* 0x3C */ f32 _3C;
-    /* 0x40 */ u8 _40;
+    /* 0x40 */ bool mInactive;
     /* 0x44 */ s32 _44;
     /* 0x48 */ s32 _48;
     /* 0x4C */ DustUnk1* mNext;
@@ -107,7 +107,9 @@ struct Unk3DC {
 };
 
 class DustBase;
+struct DustUnk2;
 typedef void (DustBase::*DustPTMFPlaceholder)();
+typedef void (DustBase::*DustPTMFPlaceholder_164)(DustUnk2*, DustUnk1*);
 typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
 struct DustUnk2 {
@@ -131,7 +133,7 @@ struct DustUnk2 {
     /* 0x148 */ Unk450* _148;
     /* 0x14C */ DustPTMFPlaceholder _ptmf14c;
     /* 0x158 */ DustPTMFPlaceholder _ptmf158;
-    /* 0x164 */ DustPTMFPlaceholder _ptmf164;
+    /* 0x164 */ DustPTMFPlaceholder_164 _ptmf164;
     /* 0x170 */ DustPTMFPlaceholder _ptmf170;
     /* 0x17C */ DustPTMFPlaceholder _ptmf17c;
     /* 0x188 */ Vec _188;
@@ -156,6 +158,7 @@ public:
     void fn_80127B5C(DustUnk2* node);
     void sortActiveDustUnk2();
     void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
+    bool fn_80127CDC(DustUnk2* a, GrainParam* param);
     void fn_8012B308(DustUnk2* dustUnk2);
     bool fn_8012F9C8(DustUnk2* dustUnk2);
 

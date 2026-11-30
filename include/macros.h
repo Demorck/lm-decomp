@@ -4,6 +4,7 @@
 #include <dolphin/macros.h>
 
 #define MAX_FLOAT 3.4028235E+38f;
+#define MAX_U32_IN_FLOAT 4294967296.0f 
 
 #define dummy_float_data() \
     static f32 dummy_float_data[6] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};

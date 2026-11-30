@@ -1,7 +1,16 @@
 #include "Sato/DustBase.hpp"
 #include "Sato/saGrainControl.hpp"
+#include "System/MathUtils.hpp"
+#include "macros.h"
 #include "types.h"
 
+#define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
+
+static inline f32 randS() {
+    return 1.0f - 2.0f * RANDF();
+}
+
+#define RANDS() randS()
 
 static GrainParam sGrainParamTable[17] = {
     // Luigi's Breath
@@ -175,6 +184,42 @@ void DustBase::swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b) {
     a->mPrev = b;
     b->mNext = a;
     b->mPrev = aPrev;
+}
+
+bool DustBase::fn_80127CDC(DustUnk2* unk2, GrainParam* param) {
+    if (appendUnk1ToUnk2(unk2, mFreeDustUnk1.popLast()) == true) {
+        DustUnk1* unk1 = unk2->mDustUnk1List.mHead->mPrev;
+        DustPTMFPlaceholder_164 func = unk2->_ptmf164;
+        (this->*func)(unk2, unk1);
+
+        Vec vec = {0.0f, 0.0f, 0.0f};
+        vec.x = unk2->_18.x + param->_00.x * RANDS();
+        vec.y = unk2->_18.y + param->_00.y * RANDS();
+        vec.z = unk2->_18.z + param->_00.z * RANDS();
+
+        unk1->_0C = gZeroVec;
+        unk1->_18 = vec;
+        unk1->mInactive = false;
+        unk1->mLifeTime = param->mLifeTime;
+        unk1->_26 = 65535.0f * RANDF();
+        unk1->_28 = param->_40 * RANDS();
+        unk1->_2C = 360.0f * RANDF();
+        unk1->_30 = 0.0f;
+        unk1->_38 = 0.0f;
+        unk1->_3C = 0.0f;
+        unk1->_44 = 0;
+
+        f32 sign = RANDS();
+        if (sign >= 0.0f) {
+            unk1->_34 = 1.0f;
+        } else {
+            unk1->_34 = -1.0f;
+        }
+        unk1->_48 = 0;
+        
+        return true;
+    }
+    return false;
 }
 
 void DustBase::fn_8012B308(DustUnk2* dustUnk2) {

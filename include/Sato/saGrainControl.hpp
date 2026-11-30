@@ -1,6 +1,7 @@
 #ifndef SA_GRAIN_CONTROL
 #define SA_GRAIN_CONTROL
 
+#include "types.h"
 #include <dolphin/types.h>
 
 template <typename T>
@@ -24,6 +25,17 @@ struct saGrainList {
         node->mPrev = mHead->mPrev;
         mHead->mPrev->mNext = node;
         mHead->mPrev = node;
+    }
+
+    T* popLast() {
+        T* node = mHead->mPrev;
+        if (node != mHead) {
+            node->mPrev->mNext = mHead;
+            mHead->mPrev = node->mPrev;
+            return node;
+        }
+
+        return nullptr;
     }
 
     static void unlink(T* node) {
