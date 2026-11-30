@@ -164,6 +164,7 @@ public:
     bool fn_80127FF4(DustEmitter*, GrainParam*);
     void fn_801282D8(DustEmitter*);
     BOOL fn_80128424(DustEmitter*, DustGrain*);
+    BOOL fn_8012867C(DustEmitter*, DustGrain*);
     void fn_80128FCC(DustGrain*);
     void fn_80129374(GrainParam*, DustGrain*);
 
