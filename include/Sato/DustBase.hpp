@@ -165,8 +165,10 @@ public:
     void fn_801282D8(DustEmitter*);
     BOOL fn_80128424(DustEmitter*, DustGrain*);
     BOOL fn_8012867C(DustEmitter*, DustGrain*);
+    BOOL fn_801288F4(DustEmitter*, DustGrain*);
     void fn_80128FCC(DustGrain*);
     void fn_80129374(GrainParam*, DustGrain*);
+    void fn_801294D0(GrainParam*, DustGrain*);
 
     // ptmf Unk2 functions
     // 14c

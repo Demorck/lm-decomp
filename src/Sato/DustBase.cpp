@@ -14,15 +14,9 @@ Player* fn_800AD39C(u32);
 
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 
-static inline f32 randS() {
-    return 1.0f - 2.0f * RANDF();
-}
-
-static inline f32 randF() {
-    return RANDF();
-}
-
-#define RANDS() randS()
+static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
+static inline f32 randF() { return RANDF(); }
+static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 
 //
 
@@ -207,23 +201,23 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
         (this->*func)(emitter, grain);
 
         Vec vec = {0.0f, 0.0f, 0.0f};
-        vec.x = emitter->mInitVel.x + param->mVelRange.x * RANDS();
-        vec.y = emitter->mInitVel.y + param->mVelRange.y * RANDS();
-        vec.z = emitter->mInitVel.z + param->mVelRange.z * RANDS();
+        vec.x = emitter->mInitVel.x + param->mVelRange.x * randS();
+        vec.y = emitter->mInitVel.y + param->mVelRange.y * randS();
+        vec.z = emitter->mInitVel.z + param->mVelRange.z * randS();
 
         grain->mAccel = gZeroVec;
         grain->mVel = vec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
-        grain->mSinAngle = 65535.0f * RANDF();
-        grain->_28 = param->_40 * RANDS();
-        grain->_2C = 360.0f * RANDF();
+        grain->mSinAngle = 65535.0f * randF();
+        grain->_28 = param->_40 * randS();
+        grain->_2C = 360.0f * randF();
         grain->_30 = 0.0f;
         grain->_38 = 0.0f;
         grain->_3C = 0.0f;
         grain->_44 = 0;
 
-        f32 sign = RANDS();
+        f32 sign = randS();
         if (sign >= 0.0f) {
             grain->_34 = 1.0f;
         } else {
@@ -242,19 +236,19 @@ bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
         grain->mPos = emitter->_1A0;
 
         Vec vec = {0.0f, 0.0f, 0.0f};
-        vec.x = emitter->mInitVel.x + param->_7C * RANDS();
-        vec.y = emitter->mInitVel.y + param->_80 * RANDS();
-        vec.z = emitter->mInitVel.z + param->_84 * RANDS();
+        vec.x = emitter->mInitVel.x + param->_7C * randS();
+        vec.y = emitter->mInitVel.y + param->_80 * randS();
+        vec.z = emitter->mInitVel.z + param->_84 * randS();
 
         grain->mVel = vec;
         grain->mAccel = gZeroVec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
-        grain->mSinAngle = 65535.0f * RANDF();
-        f32 s = RANDS();
+        grain->mSinAngle = 65535.0f * randF();
+        f32 s = randS();
         grain->_28 = param->_40 * s;
-        grain->_2C = 360.0f * RANDF();
-        grain->_30 = (1.0f + param->_90) * RANDF();
+        grain->_2C = 360.0f * randF();
+        grain->_30 = (1.0f + param->_90) * randF();
         grain->_34 = param->_9C;
         grain->_3C = param->_98;
         grain->_44 = 0;
@@ -368,6 +362,38 @@ BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
     fn_80128FCC(grain);
     return FALSE;
 }
+
+BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->_48 == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->mInactive) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->_2C += grain->_28;
+        grain->_30 += 2.0f;
+        grain->_30 = minF(grain->_30, param->_64);
+        grain->mAccel.y -= param->mGravity;
+
+        PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_801294D0(param, grain);
+        
+
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;
