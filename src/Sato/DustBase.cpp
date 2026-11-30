@@ -1,8 +1,12 @@
 #include "Sato/DustBase.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
+#include "Unsorted/Player.hpp"
+#include "dolphin/types.h"
 #include "macros.h"
 #include "types.h"
+
+Player* fn_800AD39C(u32);
 
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 
@@ -248,8 +252,33 @@ bool DustBase::fn_80127FF4(DustUnk2* unk2, GrainParam* param) {
         
         return true;
     }
-    
+
     return false;
+}
+
+void DustBase::fn_801282D8(DustUnk2* unk2) {
+    DustUnk1* unk1 = unk2->mDustUnk1List.mHead->mNext;
+    if (unk1 != unk2->mDustUnk1List.mHead) {
+        GrainParam* param = &unk2->mParam;
+        Player* player = fn_800AD39C(0);
+        if (player->_A8 != nullptr && unk2->_1ac < 9) {
+            unk2->_ptmf14c = &DustBase::fn_8012989C;
+        } else {
+            unk2->_ptmf14c = &DustBase::fn_80129BC0;
+        }
+
+        unk2->_24 = param->_0C * _3DC._10;
+        do {
+            DustUnk1* next = unk1->mNext;
+            if ((this->*unk2->_ptmf14c)(unk1, unk2, _450->_1C, _450->_20, _450->_24, _450->_40, _450->_54) == TRUE) {
+                unk1 = next;
+            } else if ((this->*unk2->_ptmf158)(unk2, unk1) == TRUE) {
+                unk1 = next;
+            } else {
+                unk1 = unk1->mNext;
+            }
+        } while (unk1 != unk2->mDustUnk1List.mHead);
+    }
 }
 
 void DustBase::fn_8012B308(DustUnk2* dustUnk2) {

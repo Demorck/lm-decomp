@@ -63,7 +63,9 @@ public:
     /* 0x08E */ u16 _8E;
 
     /* 0x090 */ Vec _90; // set the same value on all 3 axes in AEnEBone. Scale ? 
-    /* 0x09C */ u8 _9C[0xB0 - 0x9C];
+    /* 0x09C */ u8 _9C[0xA8 - 0x9C];
+    /* 0x0A8 */ void* _A8;
+    /* 0x0AC */ void* _AC;
     /* 0x0B0 */ s16 _B0;
     /* 0x0B4 */ u32 _B4;
     
