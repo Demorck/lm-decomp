@@ -159,6 +159,7 @@ public:
     void sortActiveDustUnk2();
     void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
     bool fn_80127CDC(DustUnk2* a, GrainParam* param);
+    bool fn_80127FF4(DustUnk2* a, GrainParam* param);
     void fn_8012B308(DustUnk2* dustUnk2);
     bool fn_8012F9C8(DustUnk2* dustUnk2);
 

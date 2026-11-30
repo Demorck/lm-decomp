@@ -222,6 +222,36 @@ bool DustBase::fn_80127CDC(DustUnk2* unk2, GrainParam* param) {
     return false;
 }
 
+bool DustBase::fn_80127FF4(DustUnk2* unk2, GrainParam* param) {
+    if (appendUnk1ToUnk2(unk2, mFreeDustUnk1.popLast()) == true) {
+        DustUnk1* unk1 = unk2->mDustUnk1List.mHead->mPrev;
+        unk1->_00 = unk2->_1A0;
+
+        Vec vec = {0.0f, 0.0f, 0.0f};
+        vec.x = unk2->_18.x + param->_7C * RANDS();
+        vec.y = unk2->_18.y + param->_80 * RANDS();
+        vec.z = unk2->_18.z + param->_84 * RANDS();
+
+        unk1->_18 = vec;
+        unk1->_0C = gZeroVec;
+        unk1->mInactive = false;
+        unk1->mLifeTime = param->mLifeTime;
+        unk1->_26 = 65535.0f * RANDF();
+        f32 s = RANDS();
+        unk1->_28 = param->_40 * s;
+        unk1->_2C = 360.0f * RANDF();
+        unk1->_30 = (1.0f + param->_90) * RANDF();
+        unk1->_34 = param->_9C;
+        unk1->_3C = param->_98;
+        unk1->_44 = 0;
+        unk1->_48 = 0;
+        
+        return true;
+    }
+    
+    return false;
+}
+
 void DustBase::fn_8012B308(DustUnk2* dustUnk2) {
     dustUnk2->_2E = 0;
 }
