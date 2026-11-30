@@ -2,13 +2,24 @@
 #include "JSystem/JGeometry/JGVec3.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
+#include "System/Scenes/MainGameScene.hpp"
+#include "System/Scenes/MapNumber.hpp"
+#include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/Player.hpp"
 #include "dolphin/mtx.h"
 #include "dolphin/types.h"
 #include "macros.h"
 #include "types.h"
 
+// Extern stuff
+
 Player* fn_800AD39C(u32);
+void* fn_8016F0E4(void*, DustGrain*);
+
+// .bss (and too big so the compiler need to take the address with lis+addi)
+extern u8 lbl_803DAAEC[0x20];
+extern u8 lbl_803DAB0C[0x20];
+extern u8 lbl_803DAB2C[0x20];
 
 // Probably need to be define somewhere else but needed for matching stuff
 
@@ -434,6 +445,53 @@ BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
     fn_80129170(emitter, grain);
     return FALSE;
 }
+
+BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->_48 == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->mInactive) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->_2C += grain->_28;
+        if (param->_72 < 3 && grain->_30 >= 0) {
+            grain->_30 -= 1.0f;
+            if (grain->_30 <= 0.0f) {
+                grain->_30 = -1.0f;
+                s32 unk = param->_72;
+                if (unk == 0) {
+                    fn_8016F0E4(&lbl_803DAAEC, grain);
+                } else if (unk == 1) {
+                    fn_8016F0E4(&lbl_803DAB0C, grain);
+                } else if (MainGameScene::sCurMapNo == MAP_BOWSER_ARENA) {
+                    fn_8016F0E4(&lbl_803DAB2C, grain);
+                }
+            }
+        }
+        grain->mAccel.y -= param->mGravity;
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
+}
+
 
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {

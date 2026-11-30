@@ -167,6 +167,7 @@ public:
     BOOL fn_8012867C(DustEmitter*, DustGrain*);
     BOOL fn_801288F4(DustEmitter*, DustGrain*);
     BOOL fn_80128AD8(DustEmitter*, DustGrain*);
+    BOOL fn_80128D58(DustEmitter*, DustGrain*);
     void fn_80128FCC(DustGrain*);
     
     void fn_80129170(DustEmitter*, DustGrain*);
