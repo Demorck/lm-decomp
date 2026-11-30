@@ -33,9 +33,9 @@ struct Unk450 {
 };
 
 struct DustGrain {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ Vec _0C;
-    /* 0x18 */ Vec _18;
+    /* 0x00 */ Vec mPos;
+    /* 0x0C */ Vec mAccel;
+    /* 0x18 */ Vec mVel;
     /* 0x24 */ s16 mLifeTime;
     /* 0x26 */ u16 _26;
     /* 0x28 */ f32 _28;
@@ -125,7 +125,7 @@ struct DustEmitter {
     /* 0x030 */ u32 _30;
     /* 0x034 */ u8 _034[0x38 - 0x34];
     /* 0x038 */ u32 _038;
-    /* 0x03C */ u8 _3C;
+    /* 0x03C */ bool isVisible;
     /* 0x03D */ bool _3D;
     /* 0x03E */ bool _3E;
     /* 0x040 */ saGrainList<DustGrain> mGrainList;
@@ -163,6 +163,9 @@ public:
     bool fn_80127CDC(DustEmitter*, GrainParam*);
     bool fn_80127FF4(DustEmitter*, GrainParam*);
     void fn_801282D8(DustEmitter*);
+    BOOL fn_80128424(DustEmitter*, DustGrain*);
+    void fn_80128FCC(DustGrain*);
+    void fn_80129374(GrainParam*, DustGrain*);
 
     // ptmf Unk2 functions
     // 14c

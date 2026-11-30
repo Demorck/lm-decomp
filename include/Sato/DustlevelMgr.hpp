@@ -25,6 +25,7 @@ public:
     void fn_8012E350();
     void fn_8012fc50();
 
+    // 1 = Mansion dust (luigi step, dust sucked by the poltergust, etc)
     static GrainParam sGrainParams[5];
 
     friend class DustlevelMgr;

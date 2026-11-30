@@ -3,11 +3,14 @@
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 #include "Unsorted/Player.hpp"
+#include "dolphin/mtx.h"
 #include "dolphin/types.h"
 #include "macros.h"
 #include "types.h"
 
 Player* fn_800AD39C(u32);
+
+// Probably need to be define somewhere else but needed for matching stuff
 
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 
@@ -15,7 +18,13 @@ static inline f32 randS() {
     return 1.0f - 2.0f * RANDF();
 }
 
+static inline f32 randF() {
+    return RANDF();
+}
+
 #define RANDS() randS()
+
+//
 
 static GrainParam sGrainParamTable[17] = {
     // Luigi's Breath
@@ -202,8 +211,8 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
         vec.y = emitter->_18.y + param->_00.y * RANDS();
         vec.z = emitter->_18.z + param->_00.z * RANDS();
 
-        grain->_0C = gZeroVec;
-        grain->_18 = vec;
+        grain->mAccel = gZeroVec;
+        grain->mVel = vec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
         grain->_26 = 65535.0f * RANDF();
@@ -230,15 +239,15 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
 bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
     if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
         DustGrain* grain = emitter->mGrainList.mHead->mPrev;
-        grain->_00 = emitter->_1A0;
+        grain->mPos = emitter->_1A0;
 
         Vec vec = {0.0f, 0.0f, 0.0f};
         vec.x = emitter->_18.x + param->_7C * RANDS();
         vec.y = emitter->_18.y + param->_80 * RANDS();
         vec.z = emitter->_18.z + param->_84 * RANDS();
 
-        grain->_18 = vec;
-        grain->_0C = gZeroVec;
+        grain->mVel = vec;
+        grain->mAccel = gZeroVec;
         grain->mInactive = false;
         grain->mLifeTime = param->mLifeTime;
         grain->_26 = 65535.0f * RANDF();
@@ -280,6 +289,43 @@ void DustBase::fn_801282D8(DustEmitter* emitter) {
             }
         } while (grain != emitter->mGrainList.mHead);
     }
+}
+
+// Sort of update because of the lifetime ?
+BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->_48 == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->mInactive) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->_26 += param->_48;
+        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->_26 >> 4];
+        grain->_2C += grain->_28;
+        grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
+        grain->mAccel.y -= param->mGravity;
+        grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_80129374(param, grain);
+        
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
