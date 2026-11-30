@@ -32,7 +32,7 @@ struct Unk450 {
     /* 0x5C */ u8 _5C;
 };
 
-struct DustUnk1 {
+struct DustGrain {
     /* 0x00 */ Vec _00;
     /* 0x0C */ Vec _0C;
     /* 0x18 */ Vec _18;
@@ -47,8 +47,8 @@ struct DustUnk1 {
     /* 0x40 */ bool mInactive;
     /* 0x44 */ s32 _44;
     /* 0x48 */ s32 _48;
-    /* 0x4C */ DustUnk1* mNext;
-    /* 0x50 */ DustUnk1* mPrev;
+    /* 0x4C */ DustGrain* mNext;
+    /* 0x50 */ DustGrain* mPrev;
 };
 
 struct GrainParam {
@@ -107,14 +107,14 @@ struct Unk3DC {
 };
 
 class DustBase;
-struct DustUnk2;
+struct DustEmitter;
 typedef void (DustBase::*DustPTMFPlaceholder)();
-typedef BOOL (DustBase::*DustPTMFPlaceholder_14C)(DustUnk1*, DustUnk2*, Vec*, Vec*, f32, f32, f32);
-typedef BOOL (DustBase::*DustPTMFPlaceholder_158)(DustUnk2*, DustUnk1*);
-typedef void (DustBase::*DustPTMFPlaceholder_164)(DustUnk2*, DustUnk1*);
+typedef BOOL (DustBase::*DustPTMFPlaceholder_14C)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
+typedef BOOL (DustBase::*DustPTMFPlaceholder_158)(DustEmitter*, DustGrain*);
+typedef void (DustBase::*DustPTMFPlaceholder_164)(DustEmitter*, DustGrain*);
 typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
-struct DustUnk2 {
+struct DustEmitter {
     /* 0x000 */ u8 _000[0x0C];
     /* 0x00C */ Vec _0C;
     /* 0x018 */ Vec _18;
@@ -128,10 +128,10 @@ struct DustUnk2 {
     /* 0x03C */ u8 _3C;
     /* 0x03D */ bool _3D;
     /* 0x03E */ bool _3E;
-    /* 0x040 */ saGrainList<DustUnk1> mDustUnk1List;
+    /* 0x040 */ saGrainList<DustGrain> mGrainList;
     /* 0x098 */ GrainParam mParam;
-    /* 0x140 */ DustUnk2* mNext;
-    /* 0x144 */ DustUnk2* mPrev;
+    /* 0x140 */ DustEmitter* mNext;
+    /* 0x144 */ DustEmitter* mPrev;
     /* 0x148 */ Unk450* _148;
     /* 0x14C */ DustPTMFPlaceholder_14C _ptmf14c;
     /* 0x158 */ DustPTMFPlaceholder_158 _ptmf158;
@@ -151,35 +151,36 @@ public:
     DustBase();
     // no dtor ?
 
-    void init(u16 dustUnk1Count, u16 dustUnk2Count);
-    DustUnk1* popLast_00c();
-    bool appendUnk1ToUnk2(DustUnk2* unk2, DustUnk1* unk1);
-    void freeDustUnk1(DustUnk1* unk1);
-    DustUnk2* popLast_064();
-    DustUnk2* pushFirst_220(DustUnk2* node);
-    void fn_80127B5C(DustUnk2* node);
-    void sortActiveDustUnk2();
-    void swapAdjacentDustUnk2(DustUnk2* a, DustUnk2* b);
-    bool fn_80127CDC(DustUnk2* unk2, GrainParam* param);
-    bool fn_80127FF4(DustUnk2* unk2, GrainParam* param);
-    void fn_801282D8(DustUnk2* unk2);
+    void init(u16, u16);
+    DustGrain* takeFreeGrain();
+    bool addGrainToEmitter(DustEmitter*, DustGrain*);
+    void freeGrain(DustGrain*);
+    DustEmitter* takeFreeEmitter();
+    DustEmitter* addEmitterToActiveList(DustEmitter*);
+    void freeEmitter(DustEmitter*);
+    void sortActiveEmitter();
+    void swapAdjacentEmitter(DustEmitter*, DustEmitter*);
+    bool fn_80127CDC(DustEmitter*, GrainParam*);
+    bool fn_80127FF4(DustEmitter*, GrainParam*);
+    void fn_801282D8(DustEmitter*);
 
     // ptmf Unk2 functions
     // 14c
-    BOOL fn_8012989C(DustUnk1*, DustUnk2*, Vec*, Vec*, f32, f32, f32);
-    BOOL fn_80129BC0(DustUnk1*, DustUnk2*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_8012989C(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_80129BC0(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 
 
-    void fn_8012B308(DustUnk2* dustUnk2);
-    bool fn_8012F9C8(DustUnk2* dustUnk2);
+    void fn_8012B308(DustEmitter*);
+    void fn_8012BABC(Vec*, Vec*, DustEmitter*);
+    bool fn_8012F9C8(DustEmitter*);
 
 protected:
-    /* 0x000 */ DustUnk2* mDustUnk2;
-    /* 0x004 */ DustUnk1* mDustUnk1;
+    /* 0x000 */ DustEmitter* mDustEmitter;
+    /* 0x004 */ DustGrain* mDustGrain;
     /* 0x008 */ u8 _008;
-    /* 0x00C */ saGrainList<DustUnk1> mFreeDustUnk1;
-    /* 0x064 */ saGrainList<DustUnk2> mFreeDustUnk2;
-    /* 0x220 */ saGrainList<DustUnk2> mActiveDustUnk2;
+    /* 0x00C */ saGrainList<DustGrain> mFreeDustGrain;
+    /* 0x064 */ saGrainList<DustEmitter> mFreeDustEmitter;
+    /* 0x220 */ saGrainList<DustEmitter> mActiveDustEmitter;
     /* 0x3DC */ Unk3DC _3DC;
     /* 0x450 */ Unk450* _450;
     /* 0x454 */ Unk450* _454;
