@@ -303,9 +303,9 @@ BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
         grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
 
         if (VECMag(&grain->mVel) > param->_14) {
-            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
-        } else {
             PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
         }
         PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
         PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
@@ -339,9 +339,9 @@ BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
         grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
 
         if (VECMag(&grain->mVel) > param->_14) {
-            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
-        } else {
             PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
         }
         PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
         PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
@@ -391,6 +391,47 @@ BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
             return TRUE;
         }
     }
+    return FALSE;
+}
+
+BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->_48 == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->mInactive) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->_2C += grain->_28;
+        grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
+        grain->mAccel.y -= param->mGravity;
+        grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_80129374(param, grain);
+        
+        if (grain->mInactive) {
+            grain->mLifeTime -= param->_72;
+        } else {
+            grain->mLifeTime--;
+        }
+
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80129170(emitter, grain);
     return FALSE;
 }
 
