@@ -14,7 +14,24 @@
 // Extern stuff
 
 Player* fn_800AD39C(u32);
-void* fn_8016F0E4(void*, DustGrain*);
+void fn_8016F0E4(void*, DustGrain*);
+void fn_800BCEF8(void*, u32);
+void fn_800BD1EC(void*, void*, u32);
+
+struct Unk80128fcc_1 {
+    /* 0x00 */ u8 _00[4];
+    /* 0x04 */ void* _04;
+    /* 0x08 */ Vec* _08;
+    /* 0x0C */ u8 _0C[4];
+    /* 0x10 */ Vec _10;
+    /* 0x1C */ u8 _1C[0x30 - 0x1C];
+};
+
+struct Unk80128fcc_2 {
+    /* 0x00 */ Vec mPos;
+    /* 0x0C */ f32 _0C;
+    /* 0x10 */ Vec mVel;
+};
 
 // .bss (and too big so the compiler need to take the address with lis+addi)
 extern u8 lbl_803DAAEC[0x20];
@@ -490,6 +507,42 @@ BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
 
     fn_80128FCC(grain);
     return FALSE;
+}
+
+// https://decomp.me/scratch/6LHdN
+// seems to be a collision stuff
+void DustBase::fn_80128FCC(DustGrain* grain) {
+    if (grain->_38 > 0.1f) {
+        Unk80128fcc_1 unk;
+        fn_800BCEF8(&unk, 1);
+        Unk80128fcc_2 object = {{0.0f, 0.0f, 0.0f}, 0.0f, {0.0f, 0.0f, 0.0f}};
+        object.mPos = grain->mPos;
+        object._0C = 45.0f * grain->_38;
+        object.mVel = grain->mVel;
+        fn_800BD1EC(&unk, &object, 1);
+        bool flag = unk._08 != nullptr || unk._04 != nullptr;
+        if (flag) {
+            PSVECAdd(&grain->mPos, &unk._10, &grain->mPos);
+        }
+        if (unk._04 != nullptr) {
+            grain->mVel.y = 0.0f;
+        }
+        Vec* vec = unk._08;
+        if (vec != nullptr) {
+            f32 mag = VECMag(&grain->mVel);
+            if (0.0f != mag) {
+                Vec vec1;
+                Vec vec2;
+                Vec vec3;
+                Vec vec4;
+                PSVECNormalize(&grain->mVel, &vec2);
+                PSVECScale(&vec2, &vec2, -1.0f);
+                PSVECCrossProduct(&vec2, vec, &vec1);
+                PSVECCrossProduct(&vec1, vec, &vec3);
+                PSVECScale(&vec3, &grain->mVel, mag);
+            }
+        }
+    }
 }
 
 
