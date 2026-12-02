@@ -8,12 +8,16 @@
 #include "types.h"
 
 // Extern stuff
+struct Unk_803767fc;
 
-Player* fn_800AD39C(u32);
+bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
 u32 fn_800AC2B4(Player*);
+Player* fn_800AD39C(u32);
+
 void fn_8016F0E4(void*, DustGrain*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
+
 
 struct Unk80128fcc_1 {
     /* 0x00 */ u8 _00[4];
@@ -76,6 +80,15 @@ static GrainParam sGrainParamTable[17] = {
     // 
     {{8.0f, 8.0f, 8.0f}, 0.64f, 36, 30.0f, 0.19f, -0.01f, 0.94f, 0.94f, -1, 17, 0.22f, 0, 1, {0.0f, 0.0f, 0.0f}, 4.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0xFF, 0x81, 0x00, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
+
+Vec lbl_803767E4 = {100.0f, 100.0f, 100.0f};
+struct Unk_803767fc {
+    u32 _00;
+    u32 _04;
+    Vec* _08;
+};
+
+Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
 
 DustBase::DustBase() : _008(false) {}
 
@@ -595,6 +608,25 @@ bool DustBase::fn_80129228(Player* player, s32 unk) {
         }
     }
 
+    return false;
+}
+
+bool DustBase::fn_801292D8(s32 unk, Vec* vec, DustEmitter* emitter) {
+    DustGrain* next = emitter->mGrainList.mHead->mNext;
+    if (next != emitter->mGrainList.mHead) {
+        do {
+            if (next->mLifeTime > 10) {
+                Vec unused;
+                bool result = fn_800AC194(&lbl_803767FC, &unused, next, unk, vec);
+                
+                if (result) return true;
+            }
+            next = next->mNext;
+        } while (next != emitter->mGrainList.mHead); 
+
+        return false;
+    }
+    
     return false;
 }
 
