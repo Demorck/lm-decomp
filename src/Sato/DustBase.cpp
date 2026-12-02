@@ -545,6 +545,42 @@ void DustBase::fn_80128FCC(DustGrain* grain) {
     }
 }
 
+// https://decomp.me/scratch/ouLDT - float registers swap 
+void DustBase::fn_80129170(DustEmitter* emitter, DustGrain* grain) {
+    f32 grainPos = grain->mPos.x;
+    f32 unk = 45.0f * grain->_38;
+    f32 emitter_188 = emitter->_188.x;
+    if (grainPos - unk < emitter_188) {
+        grain->mPos.x = emitter_188 + unk;
+    } else {
+        emitter_188 = emitter->_194.x;
+        if (grainPos + unk > emitter_188) {
+            grain->mPos.x = emitter_188 - unk;
+        }
+    }
+
+    grainPos = grain->mPos.y;
+    emitter_188 = emitter->_188.y;
+    if (grainPos - unk < emitter_188) {
+        grain->mPos.y = emitter_188 + unk;
+    } else {
+        emitter_188 = emitter->_194.y;
+        if  (grainPos + unk > emitter_188) {
+            grain->mPos.y = emitter_188 - unk;
+        }
+    }
+
+    grainPos = grain->mPos.z;
+    emitter_188 = emitter->_188.z;
+    if (grainPos - unk < emitter_188) {
+        grain->mPos.z = emitter_188 + unk;
+    } else {
+        emitter_188 = emitter->_194.z;
+        if (grainPos + unk > emitter_188 ) {
+            grain->mPos.z = emitter_188 - unk;
+        }
+    }
+}
 
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
