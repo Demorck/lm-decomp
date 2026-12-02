@@ -1,19 +1,16 @@
 #include "Sato/DustBase.hpp"
-#include "JSystem/JGeometry/JGVec3.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/MapNumber.hpp"
-#include "System/Scenes/SceneManager.hpp"
-#include "Unsorted/Player.hpp"
 #include "dolphin/mtx.h"
 #include "dolphin/types.h"
-#include "macros.h"
 #include "types.h"
 
 // Extern stuff
 
 Player* fn_800AD39C(u32);
+u32 fn_800AC2B4(Player*);
 void fn_8016F0E4(void*, DustGrain*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
@@ -40,11 +37,6 @@ extern u8 lbl_803DAB2C[0x20];
 
 // Probably need to be define somewhere else but needed for matching stuff
 
-#define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
-
-static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
-static inline f32 randF() { return RANDF(); }
-static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 
 //
 
@@ -582,6 +574,30 @@ void DustBase::fn_80129170(DustEmitter* emitter, DustGrain* grain) {
     }
 }
 
+// https://decomp.me/scratch/1VTm8 register swap
+bool DustBase::fn_80129228(Player* player, s32 unk) {
+    if (unk >= 0xA) {
+        s32 result = fn_800AC2B4(player);
+
+        DustEmitter* head = mActiveDustEmitter.mHead;
+        DustEmitter* next = head->mNext;
+        Vec* pos = player->_44;
+
+        if (next != head) {
+            do {
+                if (next->_1ac == unk) {
+                    if (fn_801292D8(result, pos)) return true;
+                    return false;
+                }
+                next = next->mNext;
+            } while (next != head);
+            
+            return false;
+        }
+    }
+
+    return false;
+}
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;

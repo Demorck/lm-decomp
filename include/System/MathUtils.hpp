@@ -2,7 +2,7 @@
 #define MATH_UTILS_H_
 
 #include "dolphin/mtx.h"
-#include "math.h"
+#include "macros.h"
 #include <types.h>
 
 extern u32 lbl_80218210[2][4];
@@ -21,6 +21,12 @@ s32 getClosestPointOnLine(Vec* f1, Vec* f2, Vec* f3, f32* f4, Vec* f5);
 inline s32 randomIntModulate(s32 val) {
     return randomInt() % val;
 }
+
+
+#define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
+static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
+static inline f32 randF() { return RANDF(); }
+static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 
 // TODO determine if this TU owns this, if ResetGX owns this, whatever the case may be.
 // TODO declared here for now though, defined in ResetGX.cpp
