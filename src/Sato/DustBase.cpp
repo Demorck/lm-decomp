@@ -451,7 +451,7 @@ BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
         }
     }
 
-    fn_80129170(emitter, grain);
+    keepGrainPosInEmitterRange(emitter, grain);
     return FALSE;
 }
 
@@ -538,7 +538,7 @@ void DustBase::fn_80128FCC(DustGrain* grain) {
 }
 
 // https://decomp.me/scratch/ouLDT - float registers swap 
-void DustBase::fn_80129170(DustEmitter* emitter, DustGrain* grain) {
+void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain) {
     f32 grainPos = grain->mPos.x;
     f32 radius = 45.0f * grain->mScale;
     f32 minPos = emitter->mMinPos.x;
