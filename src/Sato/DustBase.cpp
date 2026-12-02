@@ -233,7 +233,7 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
         grain->_28 = param->_40 * randS();
         grain->_2C = 360.0f * randF();
         grain->_30 = 0.0f;
-        grain->_38 = 0.0f;
+        grain->mScale = 0.0f;
         grain->_3C = 0.0f;
         grain->_44 = 0;
 
@@ -316,7 +316,7 @@ BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -352,7 +352,7 @@ BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -393,7 +393,7 @@ BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += 2.0f;
         grain->_30 = minF(grain->_30, param->_64);
@@ -424,7 +424,7 @@ BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -465,7 +465,7 @@ BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->_38 = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         if (param->_72 < 3 && grain->_30 >= 0) {
             grain->_30 -= 1.0f;
@@ -504,12 +504,12 @@ BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
 // https://decomp.me/scratch/6LHdN
 // seems to be a collision stuff
 void DustBase::fn_80128FCC(DustGrain* grain) {
-    if (grain->_38 > 0.1f) {
+    if (grain->mScale > 0.1f) {
         Unk80128fcc_1 unk;
         fn_800BCEF8(&unk, 1);
         Unk80128fcc_2 object = {{0.0f, 0.0f, 0.0f}, 0.0f, {0.0f, 0.0f, 0.0f}};
         object.mPos = grain->mPos;
-        object._0C = 45.0f * grain->_38;
+        object._0C = 45.0f * grain->mScale;
         object.mVel = grain->mVel;
         fn_800BD1EC(&unk, &object, 1);
         bool flag = unk._08 != nullptr || unk._04 != nullptr;
@@ -540,36 +540,36 @@ void DustBase::fn_80128FCC(DustGrain* grain) {
 // https://decomp.me/scratch/ouLDT - float registers swap 
 void DustBase::fn_80129170(DustEmitter* emitter, DustGrain* grain) {
     f32 grainPos = grain->mPos.x;
-    f32 unk = 45.0f * grain->_38;
-    f32 emitter_188 = emitter->_188.x;
-    if (grainPos - unk < emitter_188) {
-        grain->mPos.x = emitter_188 + unk;
+    f32 radius = 45.0f * grain->mScale;
+    f32 minPos = emitter->mMinPos.x;
+    if (grainPos - radius < minPos) {
+        grain->mPos.x = minPos + radius;
     } else {
-        emitter_188 = emitter->_194.x;
-        if (grainPos + unk > emitter_188) {
-            grain->mPos.x = emitter_188 - unk;
+        minPos = emitter->mMaxPos.x;
+        if (grainPos + radius > minPos) {
+            grain->mPos.x = minPos - radius;
         }
     }
 
     grainPos = grain->mPos.y;
-    emitter_188 = emitter->_188.y;
-    if (grainPos - unk < emitter_188) {
-        grain->mPos.y = emitter_188 + unk;
+    minPos = emitter->mMinPos.y;
+    if (grainPos - radius < minPos) {
+        grain->mPos.y = minPos + radius;
     } else {
-        emitter_188 = emitter->_194.y;
-        if  (grainPos + unk > emitter_188) {
-            grain->mPos.y = emitter_188 - unk;
+        minPos = emitter->mMaxPos.y;
+        if  (grainPos + radius > minPos) {
+            grain->mPos.y = minPos - radius;
         }
     }
 
     grainPos = grain->mPos.z;
-    emitter_188 = emitter->_188.z;
-    if (grainPos - unk < emitter_188) {
-        grain->mPos.z = emitter_188 + unk;
+    minPos = emitter->mMinPos.z;
+    if (grainPos - radius < minPos) {
+        grain->mPos.z = minPos + radius;
     } else {
-        emitter_188 = emitter->_194.z;
-        if (grainPos + unk > emitter_188 ) {
-            grain->mPos.z = emitter_188 - unk;
+        minPos = emitter->mMaxPos.z;
+        if (grainPos + radius > minPos ) {
+            grain->mPos.z = minPos - radius;
         }
     }
 }

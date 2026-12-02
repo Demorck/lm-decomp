@@ -43,7 +43,7 @@ struct DustGrain {
     /* 0x2C */ f32 _2C;
     /* 0x30 */ f32 _30;
     /* 0x34 */ f32 _34;
-    /* 0x38 */ f32 _38;
+    /* 0x38 */ f32 mScale;
     /* 0x3C */ f32 _3C;
     /* 0x40 */ bool mInactive;
     /* 0x44 */ s32 _44;
@@ -139,8 +139,8 @@ struct DustEmitter {
     /* 0x164 */ DustPTMFPlaceholder_164 _ptmf164;
     /* 0x170 */ DustPTMFPlaceholder _ptmf170;
     /* 0x17C */ DustPTMFPlaceholder _ptmf17c;
-    /* 0x188 */ Vec _188;
-    /* 0x194 */ Vec _194;
+    /* 0x188 */ Vec mMinPos;
+    /* 0x194 */ Vec mMaxPos;
     /* 0x1A0 */ Vec _1A0;
     /* 0x1AC */ s32 _1ac;
     /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
