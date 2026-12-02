@@ -574,7 +574,6 @@ void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain
     }
 }
 
-// https://decomp.me/scratch/1VTm8 register swap
 bool DustBase::fn_80129228(Player* player, s32 unk) {
     if (unk >= 0xA) {
         s32 result = fn_800AC2B4(player);
@@ -586,7 +585,7 @@ bool DustBase::fn_80129228(Player* player, s32 unk) {
         if (next != head) {
             do {
                 if (next->_1ac == unk) {
-                    if (fn_801292D8(result, pos)) return true;
+                    if (fn_801292D8(result, pos, next)) return true;
                     return false;
                 }
                 next = next->mNext;

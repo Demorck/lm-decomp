@@ -172,7 +172,7 @@ public:
     void fn_80128FCC(DustGrain*);    
     void keepGrainPosInEmitterRange(DustEmitter*, DustGrain*);
     bool fn_80129228(Player*, s32);
-    bool fn_801292D8(s32, Vec*);
+    bool fn_801292D8(s32, Vec*, DustEmitter*);
     
     void fn_80129374(GrainParam*, DustGrain*);
     void fn_801294D0(GrainParam*, DustGrain*);
