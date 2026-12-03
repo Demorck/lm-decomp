@@ -175,7 +175,11 @@ public:
     bool fn_801292D8(s32, Vec*, DustEmitter*);
     void fn_80129374(GrainParam*, DustGrain*);
     void fn_801294D0(GrainParam*, DustGrain*);
+    void fn_8012962C(DustEmitter*, DustGrain*);
+    void fn_80129770(DustEmitter*, DustGrain*);
 
+
+    
     // ptmf Unk2 functions
     // 14c
     BOOL fn_8012989C(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);

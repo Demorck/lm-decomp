@@ -663,6 +663,26 @@ void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
     }
 }
 
+void DustBase::fn_8012962C(DustEmitter* emitter, DustGrain* grain) {
+    Vec vec = {0.0f, 0.0f, 0.0f};
+    vec.x = emitter->mParam._34.x;
+    vec.y = emitter->mParam._34.y;
+    vec.z = emitter->mParam._34.z;
+    grain->mPos.x = emitter->_1A0.x + vec.x * randS();
+    grain->mPos.y = emitter->_1A0.y + vec.y * randS();
+    grain->mPos.z = emitter->_1A0.z + vec.z * randS();
+}
+
+void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
+    Vec vec = {0.0f, 0.0f, 0.0f};
+    vec.x = emitter->mParam._34.x;
+    vec.y = emitter->mParam._34.y;
+    vec.z = emitter->mParam._34.z;
+    grain->mPos.x = emitter->_1A0.x + vec.x * randS();
+    grain->mPos.y = emitter->_1A0.y + vec.y;
+    grain->mPos.z = emitter->_1A0.z + vec.z * randS();
+}
+
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;
 }
