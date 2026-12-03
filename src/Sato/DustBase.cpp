@@ -409,7 +409,7 @@ BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
         grain->_2C += grain->_28;
         grain->_30 += 2.0f;
-        grain->_30 = minF(grain->_30, param->_64);
+        grain->_30 = minF(grain->_30, param->mRadius);
         grain->mAccel.y -= param->mGravity;
 
         PSVECScale(&grain->mVel, &grain->mVel, param->_20);
@@ -628,6 +628,23 @@ bool DustBase::fn_801292D8(s32 unk, Vec* vec, DustEmitter* emitter) {
     }
     
     return false;
+}
+
+// Vertical collision circle stuff (projection on XZ and testing <= which is a radius) 
+void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
+    Vec diff;
+    PSVECSubtract(&grain->mPos, _450->mPos, &diff);
+    diff.y = 0;
+    if (VECMag(&diff) <= param->mRadius && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->_14) {
+        PSVECNormalize(&diff, &diff);
+        grain->mPos.x = _450->mPos->x + param->mRadius * diff.x;
+        grain->mPos.z = _450->mPos->z + param->mRadius * diff.z;
+        f32 speed = VECMag(&grain->mVel);
+        Vec vec;
+        PSVECSubtract(&diff, &_450->_04, &vec);
+        grain->mAccel = gZeroVec;
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->_18);
+    }
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {

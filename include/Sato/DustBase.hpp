@@ -77,7 +77,7 @@ struct GrainParam {
     /* 0x5C */ u8 _5C;
     /* 0x5D */ u8 _5D;
     /* 0x5E */ GXColor mColor;
-    /* 0x64 */ f32 _64;
+    /* 0x64 */ f32 mRadius;
     /* 0x68 */ f32 _68;
     /* 0x6C */ f32 _6C;
     /* 0x70 */ u8 _70;
@@ -173,7 +173,6 @@ public:
     void keepGrainPosInEmitterRange(DustEmitter*, DustGrain*);
     bool fn_80129228(Player*, s32);
     bool fn_801292D8(s32, Vec*, DustEmitter*);
-    
     void fn_80129374(GrainParam*, DustGrain*);
     void fn_801294D0(GrainParam*, DustGrain*);
 
