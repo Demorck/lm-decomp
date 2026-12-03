@@ -647,6 +647,22 @@ void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
     }
 }
 
+void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
+    Vec diff;
+    PSVECSubtract(&grain->mPos, _450->mPos, &diff);
+    diff.y = 0;
+    if (VECMag(&diff) <= grain->_30 && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->_14) {
+        PSVECNormalize(&diff, &diff);
+        grain->mPos.x = _450->mPos->x + grain->_30 * diff.x;
+        grain->mPos.z = _450->mPos->z + grain->_30 * diff.z;
+        f32 speed = VECMag(&grain->mVel);
+        Vec vec;
+        PSVECSubtract(&diff, &_450->_04, &vec);
+        grain->mAccel = gZeroVec;
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->_18);
+    }
+}
+
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;
 }
