@@ -193,6 +193,7 @@ public:
     Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
     
     void fn_8012B308(DustEmitter*);
+    void fn_8012B314();
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
     void fn_8012BE5C(DustGrain*);
     bool fn_8012F9C8(DustEmitter*);
