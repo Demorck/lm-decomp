@@ -693,16 +693,16 @@ void DustBase::fn_80129880(DustEmitter* emitter, DustGrain* grain) {
 }
 
 // Probably particles when sucked by the poltergust because there is a cone stuff
-BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1, f32 f2, f32 f3) {
+BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 strength, f32 f2, f32 f3) {
     if (grain->mLifeTime < emitter->mSuckThreshold) {
         Vec lVec1;
         Vec lVec2;
         Vec lVec3;
         PSVECSubtract(&grain->mPos, vec1, &lVec1);
-        f32 mag = VECMag(&lVec1);
-        if (mag > 0.0f) PSVECNormalize(&lVec1, &lVec2);
+        f32 dist = VECMag(&lVec1);
+        if (dist > 0.0f) PSVECNormalize(&lVec1, &lVec2);
 
-        if (mag <= 30.0f) {
+        if (dist <= 30.0f) {
             Unk_800ad3c0 unk;
             fn_800ad3c0(&unk);
             switch (emitter->_1ac) {
@@ -719,12 +719,12 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
             return FALSE;
         } 
 
-        if (mag <= f2) {
+        if (dist <= f2) {
             PSVECScale(&lVec2, &lVec3, -1.0f);
             if (PSVECDotProduct(&lVec2, vec2) > f3) {
                 grain->mState = 1;
                 grain->mSucked = true;
-                return (this->*emitter->_ptmf17c)(emitter, grain, &lVec3, vec1, vec2, mag, f1);
+                return (this->*emitter->_ptmf17c)(emitter, grain, &lVec3, vec1, vec2, dist, strength);
             }
         }
 
@@ -779,7 +779,32 @@ BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f
     return FALSE;
 }
 
+BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+    GrainParam* param = &emitter->mParam;
+    if (dist <= 200.0f && grain->mScale > 0.36f) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < 0.36f ? 0.36f : lF1;
+    }
 
+    f32 k = strength / dist;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = k * param->mSuckSpeed;
+    Vec lVec1;
+    PSVECScale(fn_8012A7FC(grain, vec1, vec2, vec3), &lVec1, lF1);
+    PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    fn_8012BE5C(grain);
+    PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    grain->_2C += grain->_28 * (2.0f + strength);
+
+    return FALSE;
+}
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;

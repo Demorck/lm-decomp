@@ -78,8 +78,8 @@ struct GrainParam {
     /* 0x5D */ u8 _5D;
     /* 0x5E */ GXColor mColor;
     /* 0x64 */ f32 mRadius;
-    /* 0x68 */ f32 _68;
-    /* 0x6C */ f32 _6C;
+    /* 0x68 */ f32 mOrbitAccel;
+    /* 0x6C */ f32 mSuckSpeed;
     /* 0x70 */ u8 _70;
     /* 0x71 */ u8 _71;
     /* 0x72 */ u8 _72;
@@ -187,10 +187,14 @@ public:
     BOOL fn_80129A98(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
     BOOL fn_80129BC0(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 
-    void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_80129C50(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 
+    void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
+    
     void fn_8012B308(DustEmitter*);
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
+    void fn_8012BE5C(DustGrain*);
     bool fn_8012F9C8(DustEmitter*);
 
 protected:
