@@ -45,9 +45,9 @@ struct DustGrain {
     /* 0x34 */ f32 _34;
     /* 0x38 */ f32 mScale;
     /* 0x3C */ f32 _3C;
-    /* 0x40 */ bool mInactive;
+    /* 0x40 */ bool mSucked;
     /* 0x44 */ s32 _44;
-    /* 0x48 */ s32 _48;
+    /* 0x48 */ s32 mState;
     /* 0x4C */ DustGrain* mNext;
     /* 0x50 */ DustGrain* mPrev;
 };
@@ -113,6 +113,7 @@ typedef void (DustBase::*DustPTMFPlaceholder)();
 typedef BOOL (DustBase::*DustPTMFPlaceholder_14C)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 typedef BOOL (DustBase::*DustPTMFPlaceholder_158)(DustEmitter*, DustGrain*);
 typedef void (DustBase::*DustPTMFPlaceholder_164)(DustEmitter*, DustGrain*);
+typedef BOOL (DustBase::*DustPTMFPlaceholder_17C)(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
 struct DustEmitter {
@@ -121,7 +122,7 @@ struct DustEmitter {
     /* 0x018 */ Vec mInitVel;
     /* 0x024 */ f32 _24;
     /* 0x028 */ f32 _28;
-    /* 0x02C */ s16 _2C;
+    /* 0x02C */ s16 mSuckThreshold;
     /* 0x02E */ u8 _2E;
     /* 0x030 */ u32 _30;
     /* 0x034 */ u8 _034[0x38 - 0x34];
@@ -138,7 +139,7 @@ struct DustEmitter {
     /* 0x158 */ DustPTMFPlaceholder_158 _ptmf158;
     /* 0x164 */ DustPTMFPlaceholder_164 _ptmf164;
     /* 0x170 */ DustPTMFPlaceholder _ptmf170;
-    /* 0x17C */ DustPTMFPlaceholder _ptmf17c;
+    /* 0x17C */ DustPTMFPlaceholder_17C _ptmf17c;
     /* 0x188 */ Vec mMinPos;
     /* 0x194 */ Vec mMaxPos;
     /* 0x1A0 */ Vec _1A0;
@@ -177,9 +178,9 @@ public:
     void fn_801294D0(GrainParam*, DustGrain*);
     void fn_8012962C(DustEmitter*, DustGrain*);
     void fn_80129770(DustEmitter*, DustGrain*);
+    void fn_80129880(DustEmitter*, DustGrain*);
 
 
-    
     // ptmf Unk2 functions
     // 14c
     BOOL fn_8012989C(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
