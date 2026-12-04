@@ -184,8 +184,10 @@ public:
     // ptmf Unk2 functions
     // 14c
     BOOL fn_8012989C(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_80129A98(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
     BOOL fn_80129BC0(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 
+    void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 
     void fn_8012B308(DustEmitter*);
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);

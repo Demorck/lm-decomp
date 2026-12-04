@@ -27,6 +27,7 @@ inline s32 randomIntModulate(s32 val) {
 static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
 static inline f32 randF() { return RANDF(); }
 static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
+static inline s16 minS16(s16 a, s16 b) { return a > b ? b : a; }
 
 // TODO determine if this TU owns this, if ResetGX owns this, whatever the case may be.
 // TODO declared here for now though, defined in ResetGX.cpp

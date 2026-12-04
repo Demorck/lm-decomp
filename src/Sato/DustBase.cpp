@@ -738,6 +738,49 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
     return FALSE;
 }
 
+BOOL DustBase::fn_80129A98(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1, f32 f2, f32 f3) {
+    GrainParam* param = &emitter->mParam;
+    Vec lvec1;
+    PSVECSubtract(&grain->mPos, vec1, &lvec1);
+    f32 mag = VECMag(&lvec1);
+    if (mag <= f2) {
+        Vec lvec2;
+        PSVECNormalize(&lvec1, &lvec2);
+        if (PSVECDotProduct(&lvec2, vec2) > f3 || mag < 50.0f) {
+            grain->mState = 1;
+            grain->mSucked = true;
+            fn_8012A384(param, grain, &lvec2, vec1, vec2, mag, f1);
+            return FALSE;
+        }
+    }
+
+    if (grain->mState == 1) {
+        grain->mState = 0;
+        grain->mAccel = gZeroVec;
+    }
+
+    return FALSE;
+}
+
+BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f32, f32, f32) {
+    if (grain->mState == 1) {
+        grain->mState = 0;
+        grain->mAccel = gZeroVec;
+    }
+
+    if (grain->mSucked == 1) {
+        if (emitter->_1ac == 0x11) {
+            grain->mLifeTime = minS16(grain->mLifeTime, 200);
+        } else if (emitter->_1ac == 1) {
+            grain->mLifeTime = minS16(emitter->mParam.mFadeOut, grain->mLifeTime);
+        }
+    }
+
+    return FALSE;
+}
+
+
+
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;
 }
