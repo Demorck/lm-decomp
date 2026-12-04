@@ -779,6 +779,7 @@ BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f
     return FALSE;
 }
 
+// https://decomp.me/scratch/mphss
 BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
     GrainParam* param = &emitter->mParam;
     if (dist <= 200.0f && grain->mScale > 0.36f) {
