@@ -14,3 +14,38 @@ extract:
     - symbol: lbl_80306560
       binary: lbl_80306560.bfn
       header: lbl_80306560.inc
+
+    - symbol: lbl_80374BA0
+      binary: dust/lbl_80374BA0.bin
+      header: dust/lbl_80374BA0.inc
+      header_type: raw
+
+    - symbol: lbl_80374FA0
+      binary: dust/lbl_80374FA0.bin
+      header: dust/lbl_80374FA0.inc
+      header_type: raw
+
+    - symbol: lbl_803753A0
+      binary: dust/lbl_803753A0.bin
+      header: dust/lbl_803753A0.inc
+      header_type: raw
+
+    - symbol: lbl_803757A0
+      binary: dust/lbl_803757A0.bin
+      header: dust/lbl_803757A0.inc
+      header_type: raw
+
+    - symbol: lbl_80375BA0
+      binary: dust/lbl_80375BA0.bin
+      header: dust/lbl_80375BA0.inc
+      header_type: raw
+
+    - symbol: lbl_80375FA0
+      binary: dust/lbl_80375FA0.bin
+      header: dust/lbl_80375FA0.inc
+      header_type: raw
+
+    - symbol: lbl_803763A0
+      binary: dust/lbl_803763A0.bin
+      header: dust/lbl_803763A0.inc
+      header_type: raw
