@@ -1,6 +1,7 @@
 #include "Sato/DustBase.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
+#include "System/Memory.hpp"
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/MapNumber.hpp"
 #include "dolphin/gx/GXCull.h"
@@ -32,6 +33,9 @@ void fn_800AD54C(int, int, Unk_800ad3c0*);
 
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
+
+Unk450* fn_8014586C();
+Unk450* fn_8014587C();
 void fn_8015D0FC(Vec*, s32, s32);
 void fn_8016F0E4(void*, DustGrain*);
 
@@ -975,6 +979,15 @@ void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*,
     grain->_2C += grain->_28 * (2.0f + strength);
 }
 
+void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
+    mDustEmitter = (DustEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(DustEmitter), 32), 32);
+    mDustGrain = (DustGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(DustGrain), 32), 32);
+    init(grainCount, emitterCount);
+    MTXTrans(_3DC._14, -0.5f, -0.5f, 0.0f);
+    MTXTrans(_3DC._44, 0.5f, 0.5f, 0.0f);
+    _450 = fn_8014586C();
+    _454 = fn_8014587C();
+}
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;

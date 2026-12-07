@@ -104,7 +104,8 @@ struct Unk3DC {
     /* 0x00 */ u8 _00[0x0C];
     /* 0x0C */ f32 _0C;
     /* 0x10 */ f32 _10;
-    /* 0x14 */ u8 _14[0x60];
+    /* 0x14 */ Mtx _14;
+    /* 0x44 */ Mtx _44;
 };
 
 class DustBase;
@@ -192,6 +193,7 @@ public:
     BOOL fn_8012A0DC(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 
     void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    void fn_8012A598(u16, u16);
     Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
     
     void fn_8012B308(DustEmitter*);
