@@ -151,7 +151,7 @@ static GrainParam sGrainParamTable[17] = {
     {{8.0f, 8.0f, 8.0f}, 0.64f, 36, 30.0f, 0.19f, -0.01f, 0.94f, 0.94f, -1, 17, 0.22f, 0, 1, {0.0f, 0.0f, 0.0f}, 4.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0xFF, 0x81, 0x00, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
 
-DustBase::DustBase() : _008(false) {}
+DustBase::DustBase() : mIsPaused(false) {}
 
 void DustBase::init(u16 grainCount, u16 emitterCount) {
     DustGrain* currentGrain = mDustGrain;
@@ -989,6 +989,43 @@ void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
     _454 = fn_8014587C();
 }
 
+void DustBase::fn_8012A658() {
+    if (!mIsPaused) {
+        _3DC.fn_8012C210(_450);
+        DustEmitter* emitter = mActiveDustEmitter.mHead->mNext;
+        if (emitter != mActiveDustEmitter.mHead) {
+            do {
+                DustPTMFPlaceholder_170 ptmf = emitter->_ptmf170;
+                (this->*ptmf)(emitter);
+                if (emitter->mIsActive == 1) {
+                    fn_801282D8(emitter);
+                }
+                
+                if (emitter->isVisible) {
+                    if (!fn_8012A7DC(emitter)) {
+                        DustEmitter* next = emitter->mNext;
+                        freeEmitter(emitter);
+                        emitter = next;
+                    } else {
+                        emitter = emitter->mNext;
+                    }
+                } else {
+                    emitter = emitter->mNext;
+                }
+            } while (emitter != mActiveDustEmitter.mHead);
+        }
+    }
+}
+
+
+bool DustBase::fn_8012A7DC(DustEmitter* emitter) {
+    if (emitter->mGrainList.mHead->mNext != emitter->mGrainList.mHead) {
+        return true;
+    }
+
+    return false;
+}
+
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->_2E = 0;
 }
@@ -1033,3 +1070,8 @@ f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
 
 
 Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}
+
+void Unk3DC::fn_8012C210(Unk450* _450) {
+    _450->_40 = _450->_24 * _0C;
+    _450->_44 = _450->_28 * _0C;
+}

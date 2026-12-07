@@ -7,6 +7,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
 
+// Poltergust stuff ?
 struct Unk450 {
     /* 0x00 */ Vec* mPos;
     /* 0x04 */ Vec _04;
@@ -106,14 +107,16 @@ struct Unk3DC {
     /* 0x10 */ f32 _10;
     /* 0x14 */ Mtx _14;
     /* 0x44 */ Mtx _44;
+
+    void fn_8012C210(Unk450*);
 };
 
 class DustBase;
 struct DustEmitter;
-typedef void (DustBase::*DustPTMFPlaceholder)();
 typedef BOOL (DustBase::*DustPTMFPlaceholder_14C)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 typedef BOOL (DustBase::*DustPTMFPlaceholder_158)(DustEmitter*, DustGrain*);
 typedef void (DustBase::*DustPTMFPlaceholder_164)(DustEmitter*, DustGrain*);
+typedef void (DustBase::*DustPTMFPlaceholder_170)(DustEmitter*);
 typedef BOOL (DustBase::*DustPTMFPlaceholder_17C)(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
@@ -129,7 +132,7 @@ struct DustEmitter {
     /* 0x034 */ u8 _034[0x38 - 0x34];
     /* 0x038 */ u32 _038;
     /* 0x03C */ bool isVisible;
-    /* 0x03D */ bool _3D;
+    /* 0x03D */ bool mIsActive;
     /* 0x03E */ bool _3E;
     /* 0x040 */ saGrainList<DustGrain> mGrainList;
     /* 0x098 */ GrainParam mParam;
@@ -139,7 +142,7 @@ struct DustEmitter {
     /* 0x14C */ DustPTMFPlaceholder_14C _ptmf14c;
     /* 0x158 */ DustPTMFPlaceholder_158 _ptmf158;
     /* 0x164 */ DustPTMFPlaceholder_164 _ptmf164;
-    /* 0x170 */ DustPTMFPlaceholder _ptmf170;
+    /* 0x170 */ DustPTMFPlaceholder_170 _ptmf170;
     /* 0x17C */ DustPTMFPlaceholder_17C _ptmf17c;
     /* 0x188 */ Vec mMinPos;
     /* 0x194 */ Vec mMaxPos;
@@ -194,6 +197,8 @@ public:
 
     void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
     void fn_8012A598(u16, u16);
+    void fn_8012A658();
+    bool fn_8012A7DC(DustEmitter*);
     Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
     
     void fn_8012B308(DustEmitter*);
@@ -205,7 +210,7 @@ public:
 protected:
     /* 0x000 */ DustEmitter* mDustEmitter;
     /* 0x004 */ DustGrain* mDustGrain;
-    /* 0x008 */ u8 _008;
+    /* 0x008 */ u8 mIsPaused;
     /* 0x00C */ saGrainList<DustGrain> mFreeDustGrain;
     /* 0x064 */ saGrainList<DustEmitter> mFreeDustEmitter;
     /* 0x220 */ saGrainList<DustEmitter> mActiveDustEmitter;
