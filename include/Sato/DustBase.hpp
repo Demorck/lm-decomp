@@ -189,6 +189,7 @@ public:
 
     BOOL fn_80129C50(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
     BOOL fn_80129E24(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_8012A0DC(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 
     void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
     Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
