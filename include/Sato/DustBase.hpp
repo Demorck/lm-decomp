@@ -83,7 +83,7 @@ struct GrainParam {
     /* 0x70 */ u8 _70;
     /* 0x71 */ u8 _71;
     /* 0x72 */ u8 _72;
-    /* 0x74 */ f32 _74;
+    /* 0x74 */ f32 mMinScale;
     /* 0x78 */ u8 _78;
     /* 0x7C */ f32 _7C;
     /* 0x80 */ f32 _80;
@@ -188,6 +188,7 @@ public:
     BOOL fn_80129BC0(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
 
     BOOL fn_80129C50(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_80129E24(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 
     void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
     Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
