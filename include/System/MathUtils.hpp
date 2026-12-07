@@ -26,6 +26,7 @@ inline s32 randomIntModulate(s32 val) {
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
 static inline f32 randF() { return RANDF(); }
+static inline f32 maxF(f32 a, f32 b) { return a > b ? a : b; }
 static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 static inline s16 minS16(s16 a, s16 b) { return a > b ? b : a; }
 

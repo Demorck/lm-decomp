@@ -30,9 +30,10 @@ Player* fn_800AD39C(u32);
 void fn_800ad3c0(Unk_800ad3c0*); // ctor of smth
 void fn_800AD54C(int, int, Unk_800ad3c0*);
 
-void fn_8016F0E4(void*, DustGrain*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
+void fn_8015D0FC(Vec*, s32, s32);
+void fn_8016F0E4(void*, DustGrain*);
 
 
 struct Unk80128fcc_1 {
@@ -107,6 +108,7 @@ struct Unk_803767fc {
 
 Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
 
+f32 lbl_804D5920 = 1.0f;
 
 static GrainParam sGrainParamTable[17] = {
     // Luigi's Breath
@@ -942,6 +944,35 @@ BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
 
     keepGrainPosInEmitterRange(emitter, grain);
     return FALSE;
+}
+
+// prob when the poltergust blows stuff
+void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
+    if (dist <= 200.0f && grain->mScale > 0.36f) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < 0.36f ? 0.36f : lF1;
+    }
+
+    f32 k = dist > 1.0f ? strength / dist : strength;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = maxF(5.0f * (k * param->mSuckSpeed), 3.0f);
+    Vec rand;
+    Vec lVec2;
+    Vec accel;
+    fn_8015D0FC(&rand, 0x1000, 0x1000); // prob a rand vector from a BAM amplitude
+    PSVECCrossProduct(&rand, vec1, &lVec2);
+    PSVECScale(&lVec2, &accel, lF1 * lbl_804D5920); // idk why this label exists
+    PSVECAdd(&accel, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    fn_8012BE5C(grain);
+    PSVECAdd(&grain->mPos,&grain->mVel,&grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    grain->_2C += grain->_28 * (2.0f + strength);
 }
 
 
