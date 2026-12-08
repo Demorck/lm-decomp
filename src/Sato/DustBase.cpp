@@ -5,6 +5,7 @@
 #include "System/Memory.hpp"
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/MapNumber.hpp"
+#include "Unsorted/Player.hpp"
 #include "dolphin/gx/GXCull.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
@@ -24,6 +25,12 @@ struct Unk_800ad3c0 {
     /* 0x60 */ s32 _60;
     /* 0x60 */ s32 _64;
     /* 0xDC */ u8 _DC[0x110 - 0x68];
+};
+
+struct Unk_800AD39C {
+    /* 0x00 */ u8 _00[0x3C];
+    /* 0x3C */ f32 _3C;
+    /* 0x40 */ f32 _40;
 };
 
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
@@ -153,12 +160,12 @@ static GrainParam sGrainParamTable[17] = {
 };
 
 struct Unk_8012A904 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ u8 _0C;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E;
+    /* 0x00 */ f32 mSpeed;
+    /* 0x04 */ f32 mVelRangeX;
+    /* 0x08 */ f32 mVelRangeY;
+    /* 0x0C */ u8 mSpawnCount;
+    /* 0x0D */ u8 mEmitDuration;
+    /* 0x0E */ u8 mWaitDuration;
 };
 
 static Unk_8012A904 sUnkTable[3] = {
@@ -284,7 +291,7 @@ void DustBase::sortActiveEmitter() {
     DustEmitter* current = node;
 
     while (current != mActiveDustEmitter.mHead) {
-        while (current->mPrev->_1A0.z > current->_1A0.z) {
+        while (current->mPrev->mSpawnPos.z > current->mSpawnPos.z) {
             swapAdjacentEmitter(current->mPrev, current);
             if (current->mPrev == mActiveDustEmitter.mHead) break;
         }
@@ -343,7 +350,7 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
 bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
     if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
         DustGrain* grain = emitter->mGrainList.mHead->mPrev;
-        grain->mPos = emitter->_1A0;
+        grain->mPos = emitter->mSpawnPos;
 
         Vec vec = {0.0f, 0.0f, 0.0f};
         vec.x = emitter->mInitVel.x + param->_7C * randS();
@@ -670,7 +677,7 @@ bool DustBase::fn_80129228(Player* player, s32 unk) {
 
         DustEmitter* head = mActiveDustEmitter.mHead;
         DustEmitter* next = head->mNext;
-        Vec* pos = player->_44;
+        Vec* pos = player->mPosition;
 
         if (next != head) {
             do {
@@ -745,9 +752,9 @@ void DustBase::fn_8012962C(DustEmitter* emitter, DustGrain* grain) {
     vec.x = emitter->mParam._34.x;
     vec.y = emitter->mParam._34.y;
     vec.z = emitter->mParam._34.z;
-    grain->mPos.x = emitter->_1A0.x + vec.x * randS();
-    grain->mPos.y = emitter->_1A0.y + vec.y * randS();
-    grain->mPos.z = emitter->_1A0.z + vec.z * randS();
+    grain->mPos.x = emitter->mSpawnPos.x + vec.x * randS();
+    grain->mPos.y = emitter->mSpawnPos.y + vec.y * randS();
+    grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
 }
 
 void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
@@ -755,13 +762,13 @@ void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
     vec.x = emitter->mParam._34.x;
     vec.y = emitter->mParam._34.y;
     vec.z = emitter->mParam._34.z;
-    grain->mPos.x = emitter->_1A0.x + vec.x * randS();
-    grain->mPos.y = emitter->_1A0.y + vec.y;
-    grain->mPos.z = emitter->_1A0.z + vec.z * randS();
+    grain->mPos.x = emitter->mSpawnPos.x + vec.x * randS();
+    grain->mPos.y = emitter->mSpawnPos.y + vec.y;
+    grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
 }
 
 void DustBase::fn_80129880(DustEmitter* emitter, DustGrain* grain) {
-    grain->mPos = emitter->_1A0;
+    grain->mPos = emitter->mSpawnPos;
 }
 
 // Probably particles when sucked by the poltergust because there is a cone stuff
@@ -1063,55 +1070,53 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
     emitter->mParam = sGrainParamTable[emitter->_1ac];
     emitter->_038 = 0;
     if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
+        emitter->mIsActive = true;
+    } else {
         emitter->mIsActive = false;
         return;
     }
 
-    emitter->mIsActive = true;
-
     GrainParam* param = &emitter->mParam;
-    Unk_8012A904* entry;
-    Player* player;
+    Unk_800AD39C* obj;
     s32 index;
     u8 count;
     f32 unk_f32;
 
-    emitter->_1A0 = *_450->mPos;
-    player = fn_800AD39C(0);
-    if (player->_40 > 0) {
-        index = player->_40;
+    emitter->mSpawnPos = *_450->_38;
+    obj = (Unk_800AD39C*)fn_800AD39C(0);
+    index = obj->_40;
+    if ((s32)obj->_40 > 0) {
         index = index > 3 ? 2 : index - 1;
         count = param->mSpawnCount;
         unk_f32 = param->_14;
         if (_450->_5C) {
+            count *= 0.5f; 
             unk_f32 *= 0.5f;
             param->mRadius *= 0.3f;
-            count *= 0.5f; 
         }
 
-        entry = &sUnkTable[index];
-        param->_14 = entry->_00;
-        param->mVelRange.x = entry->_04;
+        param->_14 = sUnkTable[index].mSpeed;
+        param->mVelRange.x = sUnkTable[index].mVelRangeX;
         param->mVelRange.z = param->mVelRange.x;
-        param->mVelRange.y = entry->_08;
-        param->mSpawnCount = entry->_0C;
+        param->mVelRange.y = sUnkTable[index].mVelRangeY;
+        param->mSpawnCount = sUnkTable[index].mSpawnCount;
         PSVECScale(_450->_3C, &emitter->mInitVel, unk_f32);
-        if (player->_3C > 0.0f) {
+        if (obj->_3C > 0.0f) {
             fn_80127CDC(emitter, param);
-        } else if (player->_3C < 0.0f) {
-            if (emitter->_2E <= entry->_0D) {
+        } else if (obj->_3C < 0.0f) {
+            if (emitter->mSpawnTimer <= sUnkTable[index].mEmitDuration) {
                 for (u8 i = 0; i < count; i++) fn_80127CDC(emitter, param);
             }
-            emitter->_2E++;
-            if (emitter->_2E > sUnkTable[index]._0E + entry->_0D) {
-                emitter->_2E = 0;
+            emitter->mSpawnTimer++;
+            if (emitter->mSpawnTimer > sUnkTable[index].mWaitDuration + sUnkTable[index].mEmitDuration) {
+                emitter->mSpawnTimer = 0;
             }
         }
     }
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
-    emitter->_2E = 0;
+    emitter->mSpawnTimer = 0;
 }
 
 void DustBase::fn_8012B314() {

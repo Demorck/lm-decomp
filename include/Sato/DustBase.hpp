@@ -19,7 +19,7 @@ struct Unk450 {
     /* 0x24 */ f32 _24;
     /* 0x28 */ f32 _28;
     /* 0x2C */ Vec _2C;
-    /* 0x38 */ void* _38;
+    /* 0x38 */ Vec* _38;
     /* 0x3C */ Vec* _3C;
     /* 0x40 */ f32 _40;
     /* 0x44 */ f32 _44;
@@ -127,7 +127,7 @@ struct DustEmitter {
     /* 0x024 */ f32 _24;
     /* 0x028 */ f32 _28;
     /* 0x02C */ s16 mSuckThreshold;
-    /* 0x02E */ u8 _2E;
+    /* 0x02E */ u8 mSpawnTimer;
     /* 0x030 */ u32 _30;
     /* 0x034 */ u8 _034[0x38 - 0x34];
     /* 0x038 */ u32 _038;
@@ -146,7 +146,7 @@ struct DustEmitter {
     /* 0x17C */ DustPTMFPlaceholder_17C _ptmf17c;
     /* 0x188 */ Vec mMinPos;
     /* 0x194 */ Vec mMaxPos;
-    /* 0x1A0 */ Vec _1A0;
+    /* 0x1A0 */ Vec mSpawnPos;
     /* 0x1AC */ s32 _1ac;
     /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
     /* 0x1B4 */ u8 _1B4;
