@@ -1134,6 +1134,7 @@ void DustBase::fn_8012AB24(DustEmitter* emitter) {
     }
 }
 
+// water blow ?
 void DustBase::fn_8012AC14(DustEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 == 0 || status->_30->_808->mFlags & 0x10) {
@@ -1149,6 +1150,46 @@ void DustBase::fn_8012AC14(DustEmitter* emitter) {
             fn_8012AFDC(0, 2);
         }
         fn_8012D91C(0, _450->_1C, 0, status->_44->_2C);
+    }
+}
+
+// Fire blow ?
+void DustBase::fn_8012AD4C(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 != 0 || status->_30->_808->mFlags & 0x10) {
+        return;
+    }
+
+    Vec diff = *_450->get1C();
+    Vec vel = *status->getVel();
+    PSVECSubtract(&diff, &vel, &diff);
+    if (fn_801482D4(10) && status->_94 == 2) {
+        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
+        if (status->_44->_2C) {
+            fn_8012AFDC(0, 0);
+        }
+        fn_8012D91C(1, _450->_1C, 0, status->_44->_2C);
+    }
+}
+
+void DustBase::fn_8012AE84(DustEmitter* emitter) {
+    if (emitter->_28 != 0.0f) {
+        fn_8012B18C(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->_28);
+    }
+}
+
+// ice blow ?
+void DustBase::fn_8012AEBC(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 != 0 || status->_30->_808->mFlags & 0x10) {
+        return;
+    }
+
+    if (status->_94 == 6) {
+        Vec diff = *_450->get1C();
+        Vec vel = *status->getVel();
+        PSVECSubtract(&diff, &vel, &diff);
+        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
     }
 }
 

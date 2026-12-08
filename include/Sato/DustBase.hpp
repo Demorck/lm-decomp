@@ -208,9 +208,15 @@ public:
     void fn_8012A904(DustEmitter*);
     void fn_8012AB24(DustEmitter*);
     void fn_8012AC14(DustEmitter*);
+    void fn_8012AD4C(DustEmitter*);
+    void fn_8012AEBC(DustEmitter*);
+    void fn_8012AE84(DustEmitter*);
+
     void fn_8012AFDC(s32, s32);
 
     void fn_8012B03C(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
+    
+    void fn_8012B18C(DustEmitter*, Vec*, Vec*, f32);
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
