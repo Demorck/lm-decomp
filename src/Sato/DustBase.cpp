@@ -29,7 +29,7 @@ struct Unk_800ad3c0 {
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
 u32 fn_800AC2B4(Player*);
 Player* fn_800AD39C(u32);
-void fn_800ad3c0(Unk_800ad3c0*); // ctor of smth
+void fn_800ad3c0(Unk_800ad3c0*);
 void fn_800AD54C(int, int, Unk_800ad3c0*);
 
 void fn_800BCEF8(void*, u32);
@@ -150,6 +150,21 @@ static GrainParam sGrainParamTable[17] = {
     {{5.0f, 3.5f, 5.0f}, 0.73f, 36, 20.0f, 0.19f, -0.01f, 0.964f, 0.964f, -1, 20, 0.29f, 0, 1, {0.0f, 0.0f, 0.0f}, 2.9f, 0.18f, 1050.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0x32, 0x8D, 0x2A, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
     // 
     {{8.0f, 8.0f, 8.0f}, 0.64f, 36, 30.0f, 0.19f, -0.01f, 0.94f, 0.94f, -1, 17, 0.22f, 0, 1, {0.0f, 0.0f, 0.0f}, 4.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0xFF, 0x81, 0x00, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
+};
+
+struct Unk_8012A904 {
+    /* 0x00 */ f32 _00;
+    /* 0x04 */ f32 _04;
+    /* 0x08 */ f32 _08;
+    /* 0x0C */ u8 _0C;
+    /* 0x0D */ u8 _0D;
+    /* 0x0E */ u8 _0E;
+};
+
+static Unk_8012A904 sUnkTable[3] = {
+    {1.6f, 1.3f, 0.94f, 1, 20, 10},
+    {2.6f, 2.0f, 1.2f, 3, 16, 12},
+    {3.0f, 2.0f, 1.7f, 6, 20, 8},
 };
 
 DustBase::DustBase() : mIsPaused(false) {}
@@ -1042,6 +1057,57 @@ JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, 
     
     PSVECNormalize(&lVec1, &lVec1);
     return lVec1;
+}
+
+void DustBase::fn_8012A904(DustEmitter* emitter) {
+    emitter->mParam = sGrainParamTable[emitter->_1ac];
+    emitter->_038 = 0;
+    if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
+        emitter->mIsActive = false;
+        return;
+    }
+
+    emitter->mIsActive = true;
+
+    GrainParam* param = &emitter->mParam;
+    Unk_8012A904* entry;
+    Player* player;
+    s32 index;
+    u8 count;
+    f32 unk_f32;
+
+    emitter->_1A0 = *_450->mPos;
+    player = fn_800AD39C(0);
+    if (player->_40 > 0) {
+        index = player->_40;
+        index = index > 3 ? 2 : index - 1;
+        count = param->mSpawnCount;
+        unk_f32 = param->_14;
+        if (_450->_5C) {
+            unk_f32 *= 0.5f;
+            param->mRadius *= 0.3f;
+            count *= 0.5f; 
+        }
+
+        entry = &sUnkTable[index];
+        param->_14 = entry->_00;
+        param->mVelRange.x = entry->_04;
+        param->mVelRange.z = param->mVelRange.x;
+        param->mVelRange.y = entry->_08;
+        param->mSpawnCount = entry->_0C;
+        PSVECScale(_450->_3C, &emitter->mInitVel, unk_f32);
+        if (player->_3C > 0.0f) {
+            fn_80127CDC(emitter, param);
+        } else if (player->_3C < 0.0f) {
+            if (emitter->_2E <= entry->_0D) {
+                for (u8 i = 0; i < count; i++) fn_80127CDC(emitter, param);
+            }
+            emitter->_2E++;
+            if (emitter->_2E > sUnkTable[index]._0E + entry->_0D) {
+                emitter->_2E = 0;
+            }
+        }
+    }
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {

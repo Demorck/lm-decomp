@@ -20,7 +20,7 @@ struct Unk450 {
     /* 0x28 */ f32 _28;
     /* 0x2C */ Vec _2C;
     /* 0x38 */ void* _38;
-    /* 0x3C */ void* _3C;
+    /* 0x3C */ Vec* _3C;
     /* 0x40 */ f32 _40;
     /* 0x44 */ f32 _44;
     /* 0x48 */ f32 _48;
@@ -200,6 +200,7 @@ public:
     void fn_8012A658();
     bool fn_8012A7DC(DustEmitter*);
     JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
+    void fn_8012A904(DustEmitter*);
     
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
