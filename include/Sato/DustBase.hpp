@@ -199,7 +199,7 @@ public:
     void fn_8012A598(u16, u16);
     void fn_8012A658();
     bool fn_8012A7DC(DustEmitter*);
-    Vec* fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
+    JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
     
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();

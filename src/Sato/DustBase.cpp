@@ -1,4 +1,5 @@
 #include "Sato/DustBase.hpp"
+#include "JSystem/JGeometry/JGVec3.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 #include "System/Memory.hpp"
@@ -1024,6 +1025,23 @@ bool DustBase::fn_8012A7DC(DustEmitter* emitter) {
     }
 
     return false;
+}
+
+// i tried to match this without JGeometry::TVec3f but it's impossible or i don't understand. So, it seems it's TVec3f here
+// https://decomp.me/scratch/49IJ1
+JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3) {
+    Vec diff;
+    JGeometry::TVec3f lVec1;
+    PSVECSubtract(&grain->mPos, vec2, &diff);
+    PSVECScale(vec3, &lVec1, PSVECDotProduct(&diff, vec3));
+    PSVECSubtract(&lVec1, &diff, &lVec1);
+    
+    if (VECMag(&lVec1) <= 20.0f * (1.0f +  randF())) {
+        return *(JGeometry::TVec3f*)vec1;
+    } 
+    
+    PSVECNormalize(&lVec1, &lVec1);
+    return lVec1;
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
