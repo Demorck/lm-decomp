@@ -8,6 +8,7 @@ enum PlayerInteractionType {
     /* 0x06 */ INTERACTION_EVENT_PLAYER_STOP = 0x6,
     /* 0x15 */ INTERACTION_UNK15 = 0x15, // Item related
     /* 0x21 */ INTERACTION_KEY_GET = 0x21,
+    /* 0x21 */ INTERACTION_UNK_DUST_2E = 0x2E,
 };
 
 class PlayerInteractionInfo {

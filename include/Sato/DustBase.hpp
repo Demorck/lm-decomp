@@ -211,11 +211,14 @@ public:
     void fn_8012AD4C(DustEmitter*);
     void fn_8012AEBC(DustEmitter*);
     void fn_8012AE84(DustEmitter*);
+    void fn_8012AFA4(DustEmitter*);
+
+    void fn_8012AFDC(s32, s32, f32);
 
     void fn_8012AFDC(s32, s32);
 
     void fn_8012B03C(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
-    
+
     void fn_8012B18C(DustEmitter*, Vec*, Vec*, f32);
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
