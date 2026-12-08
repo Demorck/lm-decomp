@@ -15,7 +15,7 @@ void Dust::fn_8012fc50() {
         do {
             DustEmitter* next = current->mNext;
             if ((*fn_8001CEAC(current->_30, 0) & 1) == 0) {
-                current->mIsEmitting = 0;
+                current->mIsActive = 0;
             }
 
             if (fn_8012F9C8(current) == 1) {
