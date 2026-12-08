@@ -3,6 +3,7 @@
 
 #include "Sato/saGrainControl.hpp"
 #include "Unsorted/Player.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
@@ -32,6 +33,8 @@ struct Unk450 {
     /* 0x5A */ bool _5A;
     /* 0x5B */ u8 _5B;
     /* 0x5C */ u8 _5C;
+
+    Vec* get1C() { return _1C; }
 };
 
 struct DustGrain {
@@ -200,9 +203,14 @@ public:
     void fn_8012A658();
     bool fn_8012A7DC(DustEmitter*);
     JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
+
+    // ptmf 170
     void fn_8012A904(DustEmitter*);
     void fn_8012AB24(DustEmitter*);
-    
+    void fn_8012AC14(DustEmitter*);
+    void fn_8012AFDC(s32, s32);
+
+    void fn_8012B03C(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);

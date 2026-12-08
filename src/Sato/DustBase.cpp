@@ -6,6 +6,7 @@
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/MapNumber.hpp"
 #include "Unsorted/Player.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 #include "dolphin/gx/GXCull.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
@@ -27,16 +28,9 @@ struct Unk_800ad3c0 {
     /* 0xDC */ u8 _DC[0x110 - 0x68];
 };
 
-struct Unk_800AD39C {
-    /* 0x00 */ u8 _00[0x3C];
-    /* 0x3C */ f32 _3C;
-    /* 0x40 */ f32 _40;
-};
-
 u16* fn_8001CEAC(u32, u32);
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
 u32 fn_800AC2B4(Player*);
-Player* fn_800AD39C(u32);
 void fn_800ad3c0(Unk_800ad3c0*);
 void fn_800AD54C(int, int, Unk_800ad3c0*);
 
@@ -45,6 +39,7 @@ void fn_800BD1EC(void*, void*, u32);
 
 Unk450* fn_8014586C();
 Unk450* fn_8014587C();
+bool fn_801482D4(s32);
 void fn_8015D0FC(Vec*, s32, s32);
 void fn_8016F0E4(void*, DustGrain*);
 
@@ -77,6 +72,8 @@ extern u8 lbl_803DAB2C[0x20];
 
 dummy_float_data()
 enemies_float_data()
+
+void fn_8012D91C(int, Vec*, int, f32);
 
 static u8 lbl_80374BA0[0x400] = {
 #include "dust/lbl_80374BA0.inc"
@@ -382,8 +379,8 @@ void DustBase::fn_801282D8(DustEmitter* emitter) {
     DustGrain* grain = emitter->mGrainList.mHead->mNext;
     if (grain != emitter->mGrainList.mHead) {
         GrainParam* param = &emitter->mParam;
-        Player* player = fn_800AD39C(0);
-        if (player->_A8 != nullptr && emitter->_1ac < 9) {
+        PlayerStatus* status = fn_800AD39C(0);
+        if (status->_A8 != nullptr && emitter->_1ac < 9) {
             emitter->_ptmf14c = &DustBase::fn_8012989C;
         } else {
             emitter->_ptmf14c = &DustBase::fn_80129BC0;
@@ -1078,15 +1075,15 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
     }
 
     GrainParam* param = &emitter->mParam;
-    Unk_800AD39C* obj;
+    PlayerStatus* status;
     s32 index;
     u8 count;
     f32 unk_f32;
 
     emitter->mSpawnPos = *_450->_38;
-    obj = (Unk_800AD39C*)fn_800AD39C(0);
-    index = obj->_40;
-    if ((s32)obj->_40 > 0) {
+    status = fn_800AD39C(0);
+    index = status->_40;
+    if ((s32)status->_40 > 0) {
         index = index > 3 ? 2 : index - 1;
         count = param->mSpawnCount;
         unk_f32 = param->_14;
@@ -1102,9 +1099,9 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
         param->mVelRange.y = sUnkTable[index].mVelRangeY;
         param->mSpawnCount = sUnkTable[index].mSpawnCount;
         PSVECScale(_450->_3C, &emitter->mInitVel, unk_f32);
-        if (obj->_3C > 0.0f) {
+        if (status->_3C > 0.0f) {
             fn_80127CDC(emitter, param);
-        } else if (obj->_3C < 0.0f) {
+        } else if (status->_3C < 0.0f) {
             if (emitter->mSpawnTimer <= sUnkTable[index].mEmitDuration) {
                 for (u8 i = 0; i < count; i++) fn_80127CDC(emitter, param);
             }
@@ -1134,6 +1131,24 @@ void DustBase::fn_8012AB24(DustEmitter* emitter) {
             }
         }
         emitter->mSpawnTimer++;
+    }
+}
+
+void DustBase::fn_8012AC14(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 == 0 || status->_30->_808->mFlags & 0x10) {
+        return;
+    }
+
+    Vec diff = *_450->get1C();
+    Vec vel = *status->getVel();
+    PSVECSubtract(&diff, &vel, &diff);
+    if (fn_801482D4(10) && status->_94 == 4) {
+        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
+        if (status->_44->_2C) {
+            fn_8012AFDC(0, 2);
+        }
+        fn_8012D91C(0, _450->_1C, 0, status->_44->_2C);
     }
 }
 
@@ -1186,3 +1201,5 @@ void Unk3DC::fn_8012C210(Unk450* _450) {
     _450->_40 = _450->_24 * _0C;
     _450->_44 = _450->_28 * _0C;
 }
+
+void fn_8012D91C(s32, Vec*, u8, f32);
