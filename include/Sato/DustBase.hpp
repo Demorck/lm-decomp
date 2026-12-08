@@ -122,7 +122,7 @@ typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
 struct DustEmitter {
     /* 0x000 */ u8 _000[0x0C];
-    /* 0x00C */ Vec _0C;
+    /* 0x00C */ Vec mBaseDir;
     /* 0x018 */ Vec mInitVel;
     /* 0x024 */ f32 _24;
     /* 0x028 */ f32 _28;
@@ -201,6 +201,7 @@ public:
     bool fn_8012A7DC(DustEmitter*);
     JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
     void fn_8012A904(DustEmitter*);
+    void fn_8012AB24(DustEmitter*);
     
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();

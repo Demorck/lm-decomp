@@ -33,6 +33,7 @@ struct Unk_800AD39C {
     /* 0x40 */ f32 _40;
 };
 
+u16* fn_8001CEAC(u32, u32);
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
 u32 fn_800AC2B4(Player*);
 Player* fn_800AD39C(u32);
@@ -1112,6 +1113,27 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
                 emitter->mSpawnTimer = 0;
             }
         }
+    }
+}
+
+void DustBase::fn_8012AB24(DustEmitter* emitter) {
+    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->_1ac == 5) {
+        emitter->_038 = 1;
+        GrainParam* param = &emitter->mParam;
+        if ((*fn_8001CEAC(emitter->_30, 0) & 1) == 0) {
+            emitter->mIsActive = false;
+            return;
+        }
+
+        emitter->mIsActive = true;
+        PSVECScale(&emitter->mBaseDir, &emitter->mInitVel, param->_14);
+        if (emitter->mSpawnTimer > param->mSpawnInterval) {
+            emitter->mSpawnTimer = 0;
+            for (u8 i = 0; i < param->mSpawnCount; i++) {
+                fn_80127CDC(emitter, param);
+            }
+        }
+        emitter->mSpawnTimer++;
     }
 }
 
