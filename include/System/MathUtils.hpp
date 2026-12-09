@@ -22,6 +22,7 @@ inline s32 randomIntModulate(s32 val) {
     return randomInt() % val;
 }
 
+#define PI_OVER_180 0.017453292f
 
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }

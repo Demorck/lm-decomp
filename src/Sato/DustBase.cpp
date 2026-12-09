@@ -9,12 +9,14 @@
 #include "Unsorted/PlayerInteraction.hpp"
 #include "Unsorted/PlayerStatus.hpp"
 #include "dolphin/gx/GXCull.h"
+#include "dolphin/gx/GXDispList.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXLighting.h"
 #include "dolphin/gx/GXPixel.h"
 #include "dolphin/gx/GXTev.h"
 #include "dolphin/gx/GXTexture.h"
+#include "dolphin/gx/GXTransform.h"
 #include "dolphin/mtx.h"
 #include "dolphin/types.h"
 #include "macros.h"
@@ -63,6 +65,7 @@ struct Unk80128fcc_2 {
 // .bss (and too big so the compiler need to take the address with lis+addi)
 extern Vec lbl_80377D00[4];
 extern f32 lbl_80377D30[4][2];
+extern u8 lbl_80377D60[0x20];
 
 
 extern u8 lbl_803DAAEC[0x20];
@@ -326,8 +329,8 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
         grain->_40 = false;
         grain->mLifeTime = param->mLifeTime;
         grain->mSinAngle = 65535.0f * randF();
-        grain->_28 = param->_40 * randS();
-        grain->_2C = 360.0f * randF();
+        grain->mAngularVel = param->mAngularVelRange * randS();
+        grain->mAngle = 360.0f * randF();
         grain->_30 = 0.0f;
         grain->mScale = 0.0f;
         grain->_3C = 0.0f;
@@ -362,8 +365,8 @@ bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
         grain->mLifeTime = param->mLifeTime;
         grain->mSinAngle = 65535.0f * randF();
         f32 s = randS();
-        grain->_28 = param->_40 * s;
-        grain->_2C = 360.0f * randF();
+        grain->mAngularVel = param->mAngularVelRange * s;
+        grain->mAngle = 360.0f * randF();
         grain->_30 = (1.0f + param->_90) * randF();
         grain->_34 = param->mCurrentScale;
         grain->_3C = param->mCurrentMinScale;
@@ -413,7 +416,7 @@ BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
 
         grain->mSinAngle += param->_48;
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
-        grain->_2C += grain->_28;
+        grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
         grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
@@ -449,7 +452,7 @@ BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
 
         grain->mSinAngle += param->_48;
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
-        grain->_2C += grain->_28;
+        grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
         grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
@@ -490,7 +493,7 @@ BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
 
         grain->mSinAngle += param->_48;
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
-        grain->_2C += grain->_28;
+        grain->mAngle += grain->mAngularVel;
         grain->_30 += 2.0f;
         grain->_30 = minF(grain->_30, param->mRadius);
         grain->mAccel.y -= param->mGravity;
@@ -521,7 +524,7 @@ BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
 
         grain->mSinAngle += param->_48;
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
-        grain->_2C += grain->_28;
+        grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
         grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
@@ -562,7 +565,7 @@ BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
 
         grain->mSinAngle += param->_48;
         grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
-        grain->_2C += grain->_28;
+        grain->mAngle += grain->mAngularVel;
         if (param->_72 < 3 && grain->_30 >= 0) {
             grain->_30 -= 1.0f;
             if (grain->_30 <= 0.0f) {
@@ -880,7 +883,7 @@ BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
 
     grain->mSinAngle += param->_48;
     grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
-    grain->_2C += grain->_28 * (2.0f + strength);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
 
     return FALSE;
 }
@@ -913,7 +916,7 @@ BOOL DustBase::fn_80129E24(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
         return TRUE;
     }
 
-    grain->_2C += grain->_28 * (2.0f + strength);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
     if (grain->_40) {
         grain->mLifeTime -= param->_72;
     } else {
@@ -956,7 +959,7 @@ BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
         return TRUE;
     }
 
-    grain->_2C += grain->_28 * (2.0f + strength);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
     if (grain->_40) {
         grain->mLifeTime -= param->_72;
     } else {
@@ -998,15 +1001,15 @@ void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*,
 
     grain->mSinAngle += param->_48;
     grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
-    grain->_2C += grain->_28 * (2.0f + strength);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
 }
 
 void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
     mDustEmitter = (DustEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(DustEmitter), 32), 32);
     mDustGrain = (DustGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(DustGrain), 32), 32);
     init(grainCount, emitterCount);
-    MTXTrans(_3DC._14, -0.5f, -0.5f, 0.0f);
-    MTXTrans(_3DC._44, 0.5f, 0.5f, 0.0f);
+    MTXTrans(_3DC.mTextureCenterToOriginMtx, -0.5f, -0.5f, 0.0f);
+    MTXTrans(_3DC.mTextureOriginToCenterMtx, 0.5f, 0.5f, 0.0f);
     _450 = fn_8014586C();
     _454 = fn_8014587C();
 }
@@ -1347,6 +1350,54 @@ void DustBase::fn_8012B544(DustEmitter* emitter) {
     GXSetTevColor(GX_TEVREG1, emitter->mParam.mColor);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_A0, GX_CA_TEXA, GX_CA_ZERO);
+}
+
+// Register swap: https://decomp.me/scratch/OsmtH
+void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
+    GXSetCurrentMtx(GX_PNMTX0);
+    fn_8012B544(emitter);
+    GrainParam* param = &emitter->mParam;
+    DustGrain* grain = emitter->mGrainList.mHead->mNext;
+    if (grain != emitter->mGrainList.mHead) {
+        do {
+            Mtx trans;
+            Mtx posMtx;
+            Mtx temp;
+            Mtx rotMtx;
+            GXColor color;
+
+            if (param->mFadeIn != 0 && grain->mLifeTime > param->mLifeTime - param->mFadeIn) {
+                color.a = (255.0f * param->mAlpha) * (param->mLifeTime - grain->mLifeTime) / param->mFadeIn;
+            } else if (grain->mLifeTime > param->mFadeOut) {
+                color.a = 255.0f * param->mAlpha;
+            } else {
+                color.a = 255.0f * (param->mAlpha * grain->mLifeTime / param->mFadeIn);
+            }
+
+            GXSetTevColor(GX_TEVREG0, color);
+            MTXTrans(trans, grain->mPos.x, grain->mPos.y, grain->mPos.z);
+            PSMTXConcat(matrix, trans, posMtx);
+            MTXRotRad(rotMtx, 'Z', PI_OVER_180 * grain->mAngle);
+            PSMTXConcat(rotMtx, _3DC.mTextureCenterToOriginMtx, temp);
+            PSMTXConcat(_3DC.mTextureOriginToCenterMtx, temp, rotMtx);
+            GXLoadTexMtxImm(rotMtx, GX_TEXMTX0, GX_MTX2x4);
+
+            posMtx[0][0] = grain->mScale;
+            posMtx[0][1] = 0.0f;
+            posMtx[0][2] = 0.0f;
+            posMtx[1][0] = 0.0f;
+            posMtx[1][1] = grain->mScale;
+            posMtx[1][2] = 0.0f;
+            posMtx[2][0] = 0.0f;
+            posMtx[2][1] = 0.0f;
+            posMtx[2][2] = grain->mScale;
+            
+            GXLoadPosMtxImm(posMtx, GX_PNMTX0);
+            GXCallDisplayList(lbl_80377D60, 0x20);
+
+            grain = grain->mNext;
+        } while (grain != emitter->mGrainList.mHead);
+    }
 }
 
 // For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr

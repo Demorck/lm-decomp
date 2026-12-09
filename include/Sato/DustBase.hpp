@@ -43,8 +43,8 @@ struct DustGrain {
     /* 0x18 */ Vec mVel;
     /* 0x24 */ s16 mLifeTime;
     /* 0x26 */ u16 mSinAngle;
-    /* 0x28 */ f32 _28;
-    /* 0x2C */ f32 _2C;
+    /* 0x28 */ f32 mAngularVel;
+    /* 0x2C */ f32 mAngle;
     /* 0x30 */ f32 _30;
     /* 0x34 */ f32 _34;
     /* 0x38 */ f32 mScale;
@@ -71,7 +71,7 @@ struct GrainParam {
     /* 0x30 */ u8 mSpawnInterval;
     /* 0x31 */ u8 mSpawnCount;
     /* 0x34 */ Vec _34;
-    /* 0x40 */ f32 _40;
+    /* 0x40 */ f32 mAngularVelRange;
     /* 0x44 */ f32 _44;
     /* 0x48 */ f32 _48;
     /* 0x4C */ f32 _4C;
@@ -106,8 +106,8 @@ struct Unk3DC {
     /* 0x00 */ u8 _00[0x0C];
     /* 0x0C */ f32 _0C;
     /* 0x10 */ f32 _10;
-    /* 0x14 */ Mtx _14;
-    /* 0x44 */ Mtx _44;
+    /* 0x14 */ Mtx mTextureCenterToOriginMtx;
+    /* 0x44 */ Mtx mTextureOriginToCenterMtx;
 
     void fn_8012C210(Unk450*);
 };
@@ -223,6 +223,7 @@ public:
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
     void fn_8012B544(DustEmitter*);
+    void renderEmitter(Mtx, DustEmitter*);
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
     void fn_8012BE5C(DustGrain*);
     bool fn_8012F9C8(DustEmitter*);
