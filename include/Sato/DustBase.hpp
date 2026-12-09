@@ -222,6 +222,7 @@ public:
     void fn_8012B2D0();
     void fn_8012B308(DustEmitter*);
     void fn_8012B314();
+    void fn_8012B544(DustEmitter*);
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
     void fn_8012BE5C(DustGrain*);
     bool fn_8012F9C8(DustEmitter*);

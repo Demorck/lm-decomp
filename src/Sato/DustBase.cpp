@@ -1298,6 +1298,57 @@ void DustBase::fn_8012B314() {
     GXSetDither(GX_TRUE);
 }
 
+void DustBase::fn_8012B544(DustEmitter* emitter) {
+    GXTexMapID map = lbl_803767BC[0];
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
+    switch (emitter->_1ac) {
+    case 9:
+        map = lbl_803767BC[3];
+        break;
+    case 10:
+        map = lbl_803767BC[2];
+        break;
+    case 11:
+        map = lbl_803767BC[1];
+        break;
+    case 6:
+        map = lbl_803767BC[6];
+        break;
+    case 7:
+        map = lbl_803767BC[6];
+        break;
+    case 8:
+        map = lbl_803767BC[6];
+        break;
+    case 16:
+        map = lbl_803767BC[4];
+        break;
+    case 15:
+        map = lbl_803767BC[5];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 14:
+        map = lbl_803767BC[1];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 12:
+        map = lbl_803767BC[1];
+        break;
+    case 13:
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 5:
+        map = lbl_803767BC[0];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    }
+
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, map, GX_COLOR0A0);
+    GXSetTevColor(GX_TEVREG1, emitter->mParam.mColor);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_A0, GX_CA_TEXA, GX_CA_ZERO);
+}
+
 // For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
 f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
     f32 x = b * a;
