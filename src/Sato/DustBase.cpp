@@ -1,5 +1,8 @@
 #include "Sato/DustBase.hpp"
 #include "JSystem/JGeometry/JGVec3.hpp"
+#include "Koga/800E9568.hpp"
+#include "Koga/CharacterEventObserver.hpp"
+#include "Sato/EnThought.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 #include "System/Memory.hpp"
@@ -31,6 +34,7 @@ struct Unk_800ad3c0 {
     /* 0xDC */ u8 _DC[0x110 - 0x68];
 };
 
+s32 fn_8001CE1C(u32, u32);
 u16* fn_8001CEAC(u32, u32);
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
 u32 fn_800AC2B4(Player*);
@@ -123,6 +127,8 @@ struct Unk_803767fc {
 Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
 
 f32 lbl_804D5920 = 1.0f;
+static Koga::CharacterEvent::Message SPRAYED_WITH_ICE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_ICE;
+static Koga::CharacterEvent::Message SPRAYED_WITH_FIRE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_FIRE;
 
 static GrainParam sGrainParamTable[17] = {
     // Luigi's Breath
@@ -175,6 +181,22 @@ static Unk_8012A904 sUnkTable[3] = {
     {2.6f, 2.0f, 1.2f, 3, 16, 12},
     {3.0f, 2.0f, 1.7f, 6, 20, 8},
 };
+
+// Prob inlined in 800E9568 but maybe with more parameters ?
+static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
+    current = current != nullptr ? current : list->mBegin;
+    for (; current != list->mEnd; current++)
+        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+    return current;
+}
+
+static inline unkEnManager1Wrapper getEnList() {
+    unkEnManager1Wrapper tmp;
+    fn_800E98E0(&tmp);
+    return tmp;
+}
+
+///
 
 DustBase::DustBase() : mIsPaused(false) {}
 
@@ -1397,6 +1419,40 @@ void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
 
             grain = grain->mNext;
         } while (grain != emitter->mGrainList.mHead);
+    }
+}
+
+// https://decomp.me/scratch/zFMOx
+void DustBase::fn_8012B918() {
+    unkEnManager1Wrapper list = getEnList();
+    unkEnManager1Wrapper* pList = &list;
+    unkEnManager1* current = pList->mBegin;
+
+    while (true) {
+        current = nextAlive(pList, current);
+        if (current == pList->mEnd) return;
+
+        Character* enemy = current->getCharacter();
+        if (fn_8001CE1C(enemy->_B4 >> 24, 0) != 0 || fn_8001CE1C(enemy->_B4 >> 24, 1) != 0) {
+            for (s32 i = 10; i < 17; i++) {
+                if (fn_80129228((Player*)enemy, i)) {
+                    Koga::CharacterEvent event(Koga::CharacterEvent::MESSAGE_TRUE);
+                    s32 type = i;
+                    switch (type) {
+                        case 10:
+                            event.mMessage = SPRAYED_WITH_ICE;
+                            break;
+                        case 11:
+                            event.mMessage = SPRAYED_WITH_FIRE;
+                            break;
+                    }
+                    current->_0->fn_800C0F08(event);
+                    break;
+                }
+            }
+        }
+
+        current++;
     }
 }
 
