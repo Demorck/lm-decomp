@@ -1235,7 +1235,7 @@ void DustBase::fn_8012B18C(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
         emitter->mIsActive = false;
         return;
     }
-    
+
     GrainParam* param = &emitter->mParam;
     emitter->mIsActive = true;
     PSVECScale(vec2, &emitter->mInitVel, f1 * param->_14);
@@ -1249,15 +1249,17 @@ void DustBase::fn_8012B18C(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
     }
 }
 
-
-
-
 void DustBase::fn_8012B2A8(DustEmitter* emitter, DustGrain* grain) {
     if (grain->mPos.y <= emitter->mMinPos.y) {
         grain->mPos.y = emitter->mMinPos.y;
         grain->mVel.y = 0.0f;
         grain->mAccel.y = 0.0f;
     }
+}
+
+void DustBase::fn_8012B2D0() {
+    freeMem(mDustEmitter);
+    freeMem(mDustGrain);
 }
 
 void DustBase::fn_8012B308(DustEmitter* emitter) {
