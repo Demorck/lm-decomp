@@ -1207,6 +1207,14 @@ void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
     sendPlayerInteraction(playerID, INTERACTION_UNK_DUST_2E, &info);
 }
 
+void DustBase::fn_8012B2A8(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mPos.y <= emitter->mMinPos.y) {
+        grain->mPos.y = emitter->mMinPos.y;
+        grain->mVel.y = 0.0f;
+        grain->mAccel.y = 0.0f;
+    }
+}
+
 void DustBase::fn_8012B308(DustEmitter* emitter) {
     emitter->mSpawnTimer = 0;
 }
