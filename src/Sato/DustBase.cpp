@@ -1230,6 +1230,28 @@ void DustBase::fn_8012B03C(DustEmitter* emitter, PlayerStatus* status, Vec* vec1
     }
 }
 
+void DustBase::fn_8012B18C(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
+    if (_450->_58 == 0) {
+        emitter->mIsActive = false;
+        return;
+    }
+    
+    GrainParam* param = &emitter->mParam;
+    emitter->mIsActive = true;
+    PSVECScale(vec2, &emitter->mInitVel, f1 * param->_14);
+    PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
+    param->mCurrentScale = f1 * param->_0C;
+    param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
+    emitter->mSpawnPos = *vec1;
+    param->_90 = 150.0f * (4.0f - 3.0f * f1) * 0.5f;
+    for (u8 i = 0; i < param->mSpawnCount; i++) {
+        fn_80127FF4(emitter, param);
+    }
+}
+
+
+
+
 void DustBase::fn_8012B2A8(DustEmitter* emitter, DustGrain* grain) {
     if (grain->mPos.y <= emitter->mMinPos.y) {
         grain->mPos.y = emitter->mMinPos.y;
