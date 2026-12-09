@@ -49,7 +49,7 @@ struct DustGrain {
     /* 0x34 */ f32 _34;
     /* 0x38 */ f32 mScale;
     /* 0x3C */ f32 _3C;
-    /* 0x40 */ bool mSucked;
+    /* 0x40 */ bool _40;
     /* 0x44 */ s32 _44;
     /* 0x48 */ s32 mState;
     /* 0x4C */ DustGrain* mNext;
@@ -89,15 +89,13 @@ struct GrainParam {
     /* 0x72 */ u8 _72;
     /* 0x74 */ f32 mMinScale;
     /* 0x78 */ u8 _78;
-    /* 0x7C */ f32 _7C;
-    /* 0x80 */ f32 _80;
-    /* 0x84 */ f32 _84;
+    /* 0x7C */ Vec mCurrentVelRange;
     /* 0x88 */ f32 _88;
     /* 0x8C */ f32 _8C;
     /* 0x90 */ f32 _90;
     /* 0x94 */ f32 _94;
-    /* 0x98 */ f32 _98;
-    /* 0x9C */ f32 _9C;
+    /* 0x98 */ f32 mCurrentMinScale;
+    /* 0x9C */ f32 mCurrentRadius;
     /* 0xA0 */ f32 _A0;
     /* 0xA4 */ f32 _A4;
 };
