@@ -365,7 +365,7 @@ bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
         grain->_28 = param->_40 * s;
         grain->_2C = 360.0f * randF();
         grain->_30 = (1.0f + param->_90) * randF();
-        grain->_34 = param->mCurrentRadius;
+        grain->_34 = param->mCurrentScale;
         grain->_3C = param->mCurrentMinScale;
         grain->_44 = 0;
         grain->mState = 0;
@@ -1220,7 +1220,7 @@ void DustBase::fn_8012B03C(DustEmitter* emitter, PlayerStatus* status, Vec* vec1
         Vec v = *status->mVel;
         PSVECAdd(&emitter->mInitVel, &v, &emitter->mInitVel);
         PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
-        param->mCurrentRadius = f1 * param->_0C;
+        param->mCurrentScale = f1 * param->_0C;
         param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
         emitter->mSpawnPos = *vec1;
         param->_90 = 150.0f * (4.0f - 3.0f * f1);

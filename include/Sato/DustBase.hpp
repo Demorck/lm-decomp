@@ -95,7 +95,7 @@ struct GrainParam {
     /* 0x90 */ f32 _90;
     /* 0x94 */ f32 _94;
     /* 0x98 */ f32 mCurrentMinScale;
-    /* 0x9C */ f32 mCurrentRadius;
+    /* 0x9C */ f32 mCurrentScale;
     /* 0xA0 */ f32 _A0;
     /* 0xA4 */ f32 _A4;
 };
