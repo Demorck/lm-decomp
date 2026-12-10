@@ -185,8 +185,11 @@ static Unk_8012A904 sUnkTable[3] = {
 // Prob inlined in 800E9568 but maybe with more parameters ?
 static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
     current = current != nullptr ? current : list->mBegin;
-    for (; current != list->mEnd; current++)
+    while (current != list->mEnd)
+    {
         if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        current++;
+    }
     return current;
 }
 
