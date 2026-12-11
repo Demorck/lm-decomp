@@ -68,11 +68,62 @@ struct Unk80128fcc_2 {
     /* 0x10 */ Vec mVel;
 };
 
+// very start of .bss also used in MainGameScene
+struct Unk_804D8BF0_inside {
+    /* 0x00 */ u8 _00[0x44];
+    /* 0x44 */ Vec mPos;
+};
+
+struct Unk_804D8BF0 {
+    Vec* getVel() {
+        Vec* vel = nullptr;
+        if (mIsValid) {
+            vel = &mVel;
+        }
+        return vel;
+    }
+    f32 get_14() {
+        f32 tmp = 0.0f;
+        if (mIsValid) {
+            tmp = _14;
+        }
+        return tmp;
+    }
+    Vec* getPos() {
+        Vec* pos = nullptr;
+        if (mIsValid) {
+            pos = &_00->mPos;
+        }
+        return pos;
+    }
+    Vec* getDir() {
+        Vec* dir = nullptr;
+        if (mIsValid) {
+            dir = &mDir;
+        }
+        return dir;
+    }
+
+    /* 0x00 */ Unk_804D8BF0_inside* _00;
+    /* 0x04 */ u8 _04[0x14 - 0x04];
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ u8 _18[0x24 - 0x18];
+    /* 0x24 */ Vec mVel;
+    /* 0x30 */ Vec mDir;
+    /* 0x3C */ bool mIsValid;
+};
+
+struct Unk_804D8BF0_wrapper {
+    /* 0x00 */ u8 _00[0x34];
+    /* 0x34 */ Unk_804D8BF0* _34;
+};
+
 // .bss (and too big so the compiler need to take the address with lis+addi)
 extern Vec lbl_80377D00[4];
 extern f32 lbl_80377D30[4][2];
 extern u8 lbl_80377D60[0x20];
 
+extern Unk_804D8BF0_wrapper* lbl_804D8BF0;
 
 extern u8 lbl_803DAAEC[0x20];
 extern u8 lbl_803DAB0C[0x20];
@@ -1579,6 +1630,26 @@ void Unk450::initFromPlayerStatus(f32 height) {
     _5C = status->_70B;
     mCanEmit = (*flags & 1) == 0 ? false : true;
     _59 = status->_BD;
+}
+
+
+void Unk450::initFrom804D8BF0(f32 height) {
+    Unk_804D8BF0* obj = lbl_804D8BF0->_34;
+    if (obj != nullptr) {
+        Vec* vel = obj->getVel();
+        if (vel == nullptr) {
+            _48 = 0.0f;
+            return;
+        }
+        _48 = obj->get_14();
+        mPos = obj->getPos();
+        Vec tmp = *vel;
+        mSpeed = VECMag(&tmp);
+        mDir = *obj->getDir();
+        mHeight = mPos->y + height;
+    } else {
+        _48 = 0.0f;
+    }
 }
 
 Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}

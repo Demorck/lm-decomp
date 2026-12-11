@@ -36,6 +36,7 @@ struct Unk450 {
 
     Vec* get1C() { return mOrigin; }
     void initFromPlayerStatus(f32);
+    void initFrom804D8BF0(f32);
 };
 
 struct DustGrain {
