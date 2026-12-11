@@ -84,7 +84,7 @@ struct GrainParam {
     /* 0x64 */ f32 mRadius;
     /* 0x68 */ f32 mOrbitAccel;
     /* 0x6C */ f32 mSuckSpeed;
-    /* 0x70 */ u8 _70;
+    /* 0x70 */ u8 mFlags;
     /* 0x71 */ u8 _71;
     /* 0x72 */ u8 _72;
     /* 0x74 */ f32 mMinScale;
@@ -114,11 +114,11 @@ struct Unk3DC {
 
 class DustBase;
 struct DustEmitter;
-typedef BOOL (DustBase::*DustPTMFPlaceholder_14C)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
-typedef BOOL (DustBase::*DustPTMFPlaceholder_158)(DustEmitter*, DustGrain*);
-typedef void (DustBase::*DustPTMFPlaceholder_164)(DustEmitter*, DustGrain*);
-typedef void (DustBase::*DustPTMFPlaceholder_170)(DustEmitter*);
-typedef BOOL (DustBase::*DustPTMFPlaceholder_17C)(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+typedef BOOL (DustBase::*ConeForceFunc)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
+typedef BOOL (DustBase::*GrainUpdateFunc)(DustEmitter*, DustGrain*);
+typedef void (DustBase::*CollisionFunc)(DustEmitter*, DustGrain*);
+typedef void (DustBase::*EmitterUpdateFunc)(DustEmitter*);
+typedef BOOL (DustBase::*ConeAffectFunc)(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
 typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
 struct DustEmitter {
@@ -140,15 +140,15 @@ struct DustEmitter {
     /* 0x140 */ DustEmitter* mNext;
     /* 0x144 */ DustEmitter* mPrev;
     /* 0x148 */ Unk450* _148;
-    /* 0x14C */ DustPTMFPlaceholder_14C _ptmf14c;
-    /* 0x158 */ DustPTMFPlaceholder_158 _ptmf158;
-    /* 0x164 */ DustPTMFPlaceholder_164 _ptmf164;
-    /* 0x170 */ DustPTMFPlaceholder_170 _ptmf170;
-    /* 0x17C */ DustPTMFPlaceholder_17C _ptmf17c;
+    /* 0x14C */ ConeForceFunc mConeForceFunc;
+    /* 0x158 */ GrainUpdateFunc mGrainUpdateFunc;
+    /* 0x164 */ CollisionFunc mCollisionFunc;
+    /* 0x170 */ EmitterUpdateFunc mEmitterUpdateFunc;
+    /* 0x17C */ ConeAffectFunc mConeAffectFunc;
     /* 0x188 */ Vec mMinPos;
     /* 0x194 */ Vec mMaxPos;
     /* 0x1A0 */ Vec mSpawnPos;
-    /* 0x1AC */ s32 _1ac;
+    /* 0x1AC */ s32 mType;
     /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
     /* 0x1B4 */ u8 _1B4;
 };

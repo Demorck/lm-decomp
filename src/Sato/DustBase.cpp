@@ -1,5 +1,5 @@
 #include "Sato/DustBase.hpp"
-#include "JSystem/JGeometry/JGVec3.hpp"
+#include <JSystem/JGeometry/JGVec3.hpp>
 #include "Koga/800E9568.hpp"
 #include "Koga/CharacterEventObserver.hpp"
 #include "Sato/EnThought.hpp"
@@ -34,6 +34,8 @@ struct Unk_800ad3c0 {
     /* 0xDC */ u8 _DC[0x110 - 0x68];
 };
 
+u32 fn_80017ADC(JGeometry::TVec3f, int);
+void fn_80017EC0(u32, Vec*, Vec*);
 s32 fn_8001CE1C(u32, u32);
 u16* fn_8001CEAC(u32, u32);
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
@@ -341,7 +343,7 @@ void DustBase::swapAdjacentEmitter(DustEmitter* a, DustEmitter* b) {
 bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
     if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
         DustGrain* grain = emitter->mGrainList.mHead->mPrev;
-        DustPTMFPlaceholder_164 func = emitter->_ptmf164;
+        CollisionFunc func = emitter->mCollisionFunc;
         (this->*func)(emitter, grain);
 
         Vec vec = {0.0f, 0.0f, 0.0f};
@@ -409,18 +411,18 @@ void DustBase::fn_801282D8(DustEmitter* emitter) {
     if (grain != emitter->mGrainList.mHead) {
         GrainParam* param = &emitter->mParam;
         PlayerStatus* status = fn_800AD39C(0);
-        if (status->_A8 != nullptr && emitter->_1ac < 9) {
-            emitter->_ptmf14c = &DustBase::fn_8012989C;
+        if (status->_A8 != nullptr && emitter->mType < 9) {
+            emitter->mConeForceFunc = &DustBase::fn_8012989C;
         } else {
-            emitter->_ptmf14c = &DustBase::fn_80129BC0;
+            emitter->mConeForceFunc = &DustBase::fn_80129BC0;
         }
 
         emitter->_24 = param->_0C * _3DC._10;
         do {
             DustGrain* next = grain->mNext;
-            if ((this->*emitter->_ptmf14c)(grain, emitter, _450->_1C, _450->_20, _450->_24, _450->_40, _450->_54) == TRUE) {
+            if ((this->*emitter->mConeForceFunc)(grain, emitter, _450->_1C, _450->_20, _450->_24, _450->_40, _450->_54) == TRUE) {
                 grain = next;
-            } else if ((this->*emitter->_ptmf158)(emitter, grain) == TRUE) {
+            } else if ((this->*emitter->mGrainUpdateFunc)(emitter, grain) == TRUE) {
                 grain = next;
             } else {
                 grain = grain->mNext;
@@ -708,7 +710,7 @@ bool DustBase::fn_80129228(Player* player, s32 unk) {
 
         if (next != head) {
             do {
-                if (next->_1ac == unk) {
+                if (next->mType == unk) {
                     if (fn_801292D8(result, pos, next)) return true;
                     return false;
                 }
@@ -811,7 +813,7 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
         if (dist <= 30.0f) {
             Unk_800ad3c0 unk;
             fn_800ad3c0(&unk);
-            switch (emitter->_1ac) {
+            switch (emitter->mType) {
                 case 0x11:
                     unk._60 = 0;
                     break;
@@ -830,7 +832,7 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
             if (PSVECDotProduct(&lVec2, vec2) > f3) {
                 grain->mState = 1;
                 grain->_40 = true;
-                return (this->*emitter->_ptmf17c)(emitter, grain, &lVec3, vec1, vec2, dist, strength);
+                return (this->*emitter->mConeAffectFunc)(emitter, grain, &lVec3, vec1, vec2, dist, strength);
             }
         }
 
@@ -875,9 +877,9 @@ BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f
     }
 
     if (grain->_40 == 1) {
-        if (emitter->_1ac == 0x11) {
+        if (emitter->mType == 0x11) {
             grain->mLifeTime = minS16(grain->mLifeTime, 200);
-        } else if (emitter->_1ac == 1) {
+        } else if (emitter->mType == 1) {
             grain->mLifeTime = minS16(emitter->mParam.mFadeOut, grain->mLifeTime);
         }
     }
@@ -1045,7 +1047,7 @@ void DustBase::fn_8012A658() {
         DustEmitter* emitter = mActiveDustEmitter.mHead->mNext;
         if (emitter != mActiveDustEmitter.mHead) {
             do {
-                DustPTMFPlaceholder_170 ptmf = emitter->_ptmf170;
+                EmitterUpdateFunc ptmf = emitter->mEmitterUpdateFunc;
                 (this->*ptmf)(emitter);
                 if (emitter->mIsActive == 1) {
                     fn_801282D8(emitter);
@@ -1094,7 +1096,7 @@ JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, 
 }
 
 void DustBase::fn_8012A904(DustEmitter* emitter) {
-    emitter->mParam = sGrainParamTable[emitter->_1ac];
+    emitter->mParam = sGrainParamTable[emitter->mType];
     emitter->_038 = 0;
     if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
         emitter->mIsActive = true;
@@ -1143,7 +1145,7 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
 }
 
 void DustBase::fn_8012AB24(DustEmitter* emitter) {
-    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->_1ac == 5) {
+    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == 5) {
         emitter->_038 = 1;
         GrainParam* param = &emitter->mParam;
         if ((*fn_8001CEAC(emitter->_30, 0) & 1) == 0) {
@@ -1329,7 +1331,7 @@ void DustBase::fn_8012B314() {
 void DustBase::fn_8012B544(DustEmitter* emitter) {
     GXTexMapID map = lbl_803767BC[0];
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
-    switch (emitter->_1ac) {
+    switch (emitter->mType) {
     case 9:
         map = lbl_803767BC[3];
         break;
@@ -1457,6 +1459,79 @@ void DustBase::fn_8012B918() {
 
         current++;
     }
+}
+
+void DustBase::fn_8012BABC(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
+    emitter->_30 = fn_80017ADC(*(JGeometry::TVec3f*)pos, -1);
+    fn_80017EC0(emitter->_30, &emitter->mMinPos, &emitter->mMaxPos);
+    emitter->_28 = 0.0f;
+    emitter->isVisible = false;
+    emitter->_1B4 = emitter->mParam.mSpawnCount;
+
+
+    if (emitter->mType >= 9 && emitter->mType <= 12) {
+        emitter->mCollisionFunc = &DustBase::fn_80129880;
+        emitter->mGrainUpdateFunc = &DustBase::fn_80128D58;
+    } else {
+        emitter->mCollisionFunc = &DustBase::fn_80129880;
+        if (emitter->mParam.mFlags & 1) {
+            emitter->mCollisionFunc = &DustBase::fn_8012962C;
+        } else if (emitter->mParam.mFlags & 0x10) {
+            emitter->mCollisionFunc = &DustBase::fn_80129770;
+        }
+
+        if (emitter->mParam.mFlags & 4) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+        } else if (emitter->mParam.mFlags & 2) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_801288F4;
+        } else if (emitter->mParam.mFlags & 8) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_8012867C;
+        } else if (emitter->mParam.mFlags & 0x20) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128AD8;
+        } else {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+        }
+    }
+
+    if (emitter->mType == 2 || emitter->mType == 8) {
+        emitter->mConeAffectFunc = &DustBase::fn_8012A0DC;
+    } else {
+        emitter->mConeAffectFunc = &DustBase::fn_80129E24;
+    }
+
+    emitter->mEmitterUpdateFunc = &DustBase::fn_8012AB24;
+    switch (emitter->mType) {
+    case 0:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012A904;
+        break;
+    case 9:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AEBC;
+        break;
+    case 10:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AC14;
+        break;
+    case 11:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AD4C;
+        break;
+    case 12:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AE84;
+        break;
+    case 13:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AE84;
+        break;
+    case 14:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    case 15:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    case 16:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    }
+
+    emitter->mSpawnPos = *pos;
+    emitter->mBaseDir = *baseDir;
 }
 
 // For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
