@@ -47,11 +47,22 @@ struct PlayerStatus {
     /* 0x57 */ u8 _57;
     /* 0x58 */ u8 _58[0x94 - 0x58];
     /* 0x94 */ s32 _94;
-    /* 0x98 */ u8 _98[0xA8 - 0x98];
+    /* 0x98 */ Vec* _98;
+    /* 0x98 */ Vec* _9C;
+    /* 0xA0 */ void* _A0;
+    /* 0xA4 */ f32 _A4;
     /* 0xA8 */ void* _A8;
-    /* 0xAC */ u8 _AC[0x709 - 0xAC];
+    /* 0xAC */ u8 _AC[0xBD - 0xAC];
+    /* 0xBD */ u8 _BD;
+    /* 0xBE */ u8 _BE[0x709 - 0xBE];
     /* 0x709 */ u8 _709; 
-    /* 0x70A */ u8 _70A[0x724 - 0x70A];
+    /* 0x70A */ u8 _70A;
+    /* 0x70B */ u8 _70B; 
+    /* 0x70C */ u8 _70C[0x718 - 0x70C];
+    /* 0x718 */ f32 _718;
+    /* 0x718 */ void* _71C;
+    /* 0x720 */ void* _720;
+    /* 0x724 */ void* _724;
 
     Vec* getVel() { return mVel; }
 };

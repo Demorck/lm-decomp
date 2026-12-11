@@ -420,7 +420,7 @@ void DustBase::fn_801282D8(DustEmitter* emitter) {
         emitter->_24 = param->_0C * _3DC._10;
         do {
             DustGrain* next = grain->mNext;
-            if ((this->*emitter->mConeForceFunc)(grain, emitter, _450->_1C, _450->_20, _450->_24, _450->_40, _450->_54) == TRUE) {
+            if ((this->*emitter->mConeForceFunc)(grain, emitter, _450->mOrigin, _450->mConeDir, _450->mConeStrength, _450->mConeLength, _450->mConeCosThreshold) == TRUE) {
                 grain = next;
             } else if ((this->*emitter->mGrainUpdateFunc)(emitter, grain) == TRUE) {
                 grain = next;
@@ -748,15 +748,15 @@ void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
     Vec diff;
     PSVECSubtract(&grain->mPos, _450->mPos, &diff);
     diff.y = 0;
-    if (VECMag(&diff) <= param->mRadius && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->_14) {
+    if (VECMag(&diff) <= param->mRadius && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->mHeight) {
         PSVECNormalize(&diff, &diff);
         grain->mPos.x = _450->mPos->x + param->mRadius * diff.x;
         grain->mPos.z = _450->mPos->z + param->mRadius * diff.z;
         f32 speed = VECMag(&grain->mVel);
         Vec vec;
-        PSVECSubtract(&diff, &_450->_04, &vec);
+        PSVECSubtract(&diff, &_450->mDir, &vec);
         grain->mAccel = gZeroVec;
-        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->_18);
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->mSpeed);
     }
 }
 
@@ -764,15 +764,15 @@ void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
     Vec diff;
     PSVECSubtract(&grain->mPos, _450->mPos, &diff);
     diff.y = 0;
-    if (VECMag(&diff) <= grain->_30 && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->_14) {
+    if (VECMag(&diff) <= grain->_30 && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->mHeight) {
         PSVECNormalize(&diff, &diff);
         grain->mPos.x = _450->mPos->x + grain->_30 * diff.x;
         grain->mPos.z = _450->mPos->z + grain->_30 * diff.z;
         f32 speed = VECMag(&grain->mVel);
         Vec vec;
-        PSVECSubtract(&diff, &_450->_04, &vec);
+        PSVECSubtract(&diff, &_450->mDir, &vec);
         grain->mAccel = gZeroVec;
-        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->_18);
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->mSpeed);
     }
 }
 
@@ -1111,7 +1111,7 @@ void DustBase::emitType0(DustEmitter* emitter) {
     u8 count;
     f32 unk_f32;
 
-    emitter->mSpawnPos = *_450->_38;
+    emitter->mSpawnPos = *_450->mEmitPos;
     status = fn_800AD39C(0);
     index = status->_40;
     if ((s32)status->_40 > 0) {
@@ -1129,7 +1129,7 @@ void DustBase::emitType0(DustEmitter* emitter) {
         param->mVelRange.z = param->mVelRange.x;
         param->mVelRange.y = sUnkTable[index].mVelRangeY;
         param->mSpawnCount = sUnkTable[index].mSpawnCount;
-        PSVECScale(_450->_3C, &emitter->mInitVel, unk_f32);
+        PSVECScale(_450->mEmitDir, &emitter->mInitVel, unk_f32);
         if (status->_3C > 0.0f) {
             fn_80127CDC(emitter, param);
         } else if (status->_3C < 0.0f) {
@@ -1175,11 +1175,11 @@ void DustBase::emitIce(DustEmitter* emitter) {
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(10) && status->_94 == 4) {
-        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
         if (status->_44->_2C) {
             fn_8012AFDC(0, 2,  status->_44->_2C);
         }
-        fn_8012D91C(0, _450->_1C, 0, status->_44->_2C);
+        fn_8012D91C(0, _450->mOrigin, 0, status->_44->_2C);
     }
 }
 
@@ -1189,15 +1189,15 @@ void DustBase::emitFire(DustEmitter* emitter) {
         return;
     }
 
-    Vec diff = *_450->_1C;
+    Vec diff = *_450->mOrigin;
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(11) && status->_94 == 2) {
-        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
         if (status->_44->_2C) {
             fn_8012AFDC(0, 0, status->_44->_2C);
         }
-        fn_8012D91C(1, _450->_1C, 0, status->_44->_2C);
+        fn_8012D91C(1, _450->mOrigin, 0, status->_44->_2C);
     }
 }
 
@@ -1214,10 +1214,10 @@ void DustBase::emitType9(DustEmitter* emitter) {
     }
 
     if (status->_94 == 6) {
-        Vec diff = *_450->_1C;
+        Vec diff = *_450->mOrigin;
         Vec vel = *status->getVel();
         PSVECSubtract(&diff, &vel, &diff);
-        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
     }
 }
 
@@ -1236,7 +1236,7 @@ void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
 
 void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
     GrainParam* param = &emitter->mParam;
-    if (_450->_58 == 0) {
+    if (_450->mCanEmit == 0) {
         emitter->mIsActive = false;
         return;
     }
@@ -1258,7 +1258,7 @@ void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* sta
 }
 
 void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
-    if (_450->_58 == 0) {
+    if (_450->mCanEmit == 0) {
         emitter->mIsActive = false;
         return;
     }
@@ -1554,11 +1554,37 @@ f32 fn_8012BED4(f32 a, f32 b, f32 c) {
     return c + 2.0f * b * a * randF();
 }
 
+void Unk450::initFromPlayerStatus(f32 height) {
+    PlayerStatus* status = fn_800AD39C(0);
+    mPos = status->mPos;
+    mAngleY = status->_14;
+    mDir.x = sinTable[(u16)mAngleY >> 4];
+    mDir.y = 0.0f;
+    mDir.z = cosTable[(u16)mAngleY >> 4];
+    mSpeed = status->mSpeed;
+    mConeStrength = status->_A4;
+    _28 = status->_44->_2C;
+    mOrigin = status->_98;
+    mConeDir = status->_9C;
+    mHeight = mPos->y + height;
+    mEmitPos = status->_34;
+    mEmitDir = status->_38;
+    _48 = status->_718;
+    _4C = status->_40;
+    _50 = fn_800E9594(0);
+    PSVECScale(mConeDir, &mConeEnd, mConeLength);
+    PSVECAdd(mOrigin, &mConeEnd, &mConeEnd);
+    mConeCosThreshold = 0.25f + 0.2f * mConeStrength;
+    u16* flags = fn_8001CEAC(_50, 0);
+    _5C = status->_70B;
+    mCanEmit = (*flags & 1) == 0 ? false : true;
+    _59 = status->_BD;
+}
 
 Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}
 
 void Unk3DC::fn_8012C210(Unk450* _450) {
-    _450->_40 = _450->_24 * _0C;
+    _450->mConeLength = _450->mConeStrength * _0C;
     _450->_44 = _450->_28 * _0C;
 }
 

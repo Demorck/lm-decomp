@@ -11,30 +11,31 @@
 // Poltergust stuff ?
 struct Unk450 {
     /* 0x00 */ Vec* mPos;
-    /* 0x04 */ Vec _04;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ Vec* _1C;
-    /* 0x20 */ Vec* _20;
-    /* 0x24 */ f32 _24;
+    /* 0x04 */ Vec mDir;
+    /* 0x10 */ f32 mAngleY;
+    /* 0x14 */ f32 mHeight;
+    /* 0x18 */ f32 mSpeed;
+    /* 0x1C */ Vec* mOrigin;
+    /* 0x20 */ Vec* mConeDir;
+    /* 0x24 */ f32 mConeStrength;
     /* 0x28 */ f32 _28;
-    /* 0x2C */ Vec _2C;
-    /* 0x38 */ Vec* _38;
-    /* 0x3C */ Vec* _3C;
-    /* 0x40 */ f32 _40;
+    /* 0x2C */ Vec mConeEnd;
+    /* 0x38 */ Vec* mEmitPos;
+    /* 0x3C */ Vec* mEmitDir;
+    /* 0x40 */ f32 mConeLength;
     /* 0x44 */ f32 _44;
     /* 0x48 */ f32 _48;
     /* 0x4C */ f32 _4C;
     /* 0x50 */ u32 _50;
-    /* 0x54 */ f32 _54;
-    /* 0x58 */ u8 _58;
+    /* 0x54 */ f32 mConeCosThreshold;
+    /* 0x58 */ u8 mCanEmit;
     /* 0x59 */ u8 _59;
     /* 0x5A */ bool _5A;
     /* 0x5B */ u8 _5B;
     /* 0x5C */ u8 _5C;
 
-    Vec* get1C() { return _1C; }
+    Vec* get1C() { return mOrigin; }
+    void initFromPlayerStatus(f32);
 };
 
 struct DustGrain {
