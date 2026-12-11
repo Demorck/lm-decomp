@@ -218,7 +218,7 @@ void DustBase::init(u16 grainCount, u16 emitterCount) {
     currentEmitter->mPrev = mFreeDustEmitter.mHead;
     for (u16 i = 0; i < emitterCount; i++) {
         currentEmitter[i].mGrainList.init();
-        fn_8012B308(&currentEmitter[i]);
+        resetSpawnTimer(&currentEmitter[i]);
     }
 
     currentEmitter = mDustEmitter;
@@ -376,7 +376,7 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
     return false;
 }
 
-bool DustBase::fn_80127FF4(DustEmitter* emitter, GrainParam* param) {
+bool DustBase::spawnGrainFromEmitter(DustEmitter* emitter, GrainParam* param) {
     if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
         DustGrain* grain = emitter->mGrainList.mHead->mPrev;
         grain->mPos = emitter->mSpawnPos;
@@ -1095,7 +1095,7 @@ JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, 
     return lVec1;
 }
 
-void DustBase::fn_8012A904(DustEmitter* emitter) {
+void DustBase::emitType0(DustEmitter* emitter) {
     emitter->mParam = sGrainParamTable[emitter->mType];
     emitter->_038 = 0;
     if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
@@ -1144,7 +1144,7 @@ void DustBase::fn_8012A904(DustEmitter* emitter) {
     }
 }
 
-void DustBase::fn_8012AB24(DustEmitter* emitter) {
+void DustBase::emitDefault(DustEmitter* emitter) {
     if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == 5) {
         emitter->_038 = 1;
         GrainParam* param = &emitter->mParam;
@@ -1165,8 +1165,7 @@ void DustBase::fn_8012AB24(DustEmitter* emitter) {
     }
 }
 
-// water blow ?
-void DustBase::fn_8012AC14(DustEmitter* emitter) {
+void DustBase::emitIce(DustEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 == 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1176,7 +1175,7 @@ void DustBase::fn_8012AC14(DustEmitter* emitter) {
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(10) && status->_94 == 4) {
-        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
         if (status->_44->_2C) {
             fn_8012AFDC(0, 2,  status->_44->_2C);
         }
@@ -1184,8 +1183,7 @@ void DustBase::fn_8012AC14(DustEmitter* emitter) {
     }
 }
 
-// Fire blow ?
-void DustBase::fn_8012AD4C(DustEmitter* emitter) {
+void DustBase::emitFire(DustEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1195,7 +1193,7 @@ void DustBase::fn_8012AD4C(DustEmitter* emitter) {
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(11) && status->_94 == 2) {
-        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
         if (status->_44->_2C) {
             fn_8012AFDC(0, 0, status->_44->_2C);
         }
@@ -1203,14 +1201,13 @@ void DustBase::fn_8012AD4C(DustEmitter* emitter) {
     }
 }
 
-void DustBase::fn_8012AE84(DustEmitter* emitter) {
+void DustBase::emitType12and13(DustEmitter* emitter) {
     if (emitter->_28 != 0.0f) {
-        fn_8012B18C(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->_28);
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->_28);
     }
 }
 
-// ice blow ?
-void DustBase::fn_8012AEBC(DustEmitter* emitter) {
+void DustBase::emitType9(DustEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1220,13 +1217,13 @@ void DustBase::fn_8012AEBC(DustEmitter* emitter) {
         Vec diff = *_450->_1C;
         Vec vel = *status->getVel();
         PSVECSubtract(&diff, &vel, &diff);
-        fn_8012B03C(emitter, status, &diff, _450->_20, status->_44->_2C);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->_20, status->_44->_2C);
     }
 }
 
 void DustBase::fn_8012AFA4(DustEmitter* emitter) {
     if (emitter->_28 > 0.0f) {
-        fn_8012B18C(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->_28);
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->_28);
     }
 }
 
@@ -1237,7 +1234,7 @@ void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
     sendPlayerInteraction(playerID, INTERACTION_UNK_DUST_2E, &info);
 }
 
-void DustBase::fn_8012B03C(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
+void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
     GrainParam* param = &emitter->mParam;
     if (_450->_58 == 0) {
         emitter->mIsActive = false;
@@ -1255,12 +1252,12 @@ void DustBase::fn_8012B03C(DustEmitter* emitter, PlayerStatus* status, Vec* vec1
         emitter->mSpawnPos = *vec1;
         param->_90 = 150.0f * (4.0f - 3.0f * f1);
         for (u8 i = 0; i < param->mSpawnCount; i++) {
-            fn_80127FF4(emitter, param);
+            spawnGrainFromEmitter(emitter, param);
         }
     }
 }
 
-void DustBase::fn_8012B18C(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
+void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
     if (_450->_58 == 0) {
         emitter->mIsActive = false;
         return;
@@ -1275,11 +1272,11 @@ void DustBase::fn_8012B18C(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
     emitter->mSpawnPos = *vec1;
     param->_90 = 150.0f * (4.0f - 3.0f * f1) * 0.5f;
     for (u8 i = 0; i < param->mSpawnCount; i++) {
-        fn_80127FF4(emitter, param);
+        spawnGrainFromEmitter(emitter, param);
     }
 }
 
-void DustBase::fn_8012B2A8(DustEmitter* emitter, DustGrain* grain) {
+void DustBase::clampMinY(DustEmitter* emitter, DustGrain* grain) {
     if (grain->mPos.y <= emitter->mMinPos.y) {
         grain->mPos.y = emitter->mMinPos.y;
         grain->mVel.y = 0.0f;
@@ -1287,16 +1284,16 @@ void DustBase::fn_8012B2A8(DustEmitter* emitter, DustGrain* grain) {
     }
 }
 
-void DustBase::fn_8012B2D0() {
+void DustBase::free() {
     freeMem(mDustEmitter);
     freeMem(mDustGrain);
 }
 
-void DustBase::fn_8012B308(DustEmitter* emitter) {
+void DustBase::resetSpawnTimer(DustEmitter* emitter) {
     emitter->mSpawnTimer = 0;
 }
 
-void DustBase::fn_8012B314() {
+void DustBase::setupRender() {
     GXTexObj textObjs[7];
 
     GXSetDstAlpha(GX_FALSE, 0xFF);
@@ -1328,7 +1325,7 @@ void DustBase::fn_8012B314() {
     GXSetDither(GX_TRUE);
 }
 
-void DustBase::fn_8012B544(DustEmitter* emitter) {
+void DustBase::setRenderState(DustEmitter* emitter) {
     GXTexMapID map = lbl_803767BC[0];
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
     switch (emitter->mType) {
@@ -1382,7 +1379,7 @@ void DustBase::fn_8012B544(DustEmitter* emitter) {
 // Register swap: https://decomp.me/scratch/OsmtH
 void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
     GXSetCurrentMtx(GX_PNMTX0);
-    fn_8012B544(emitter);
+    setRenderState(emitter);
     GrainParam* param = &emitter->mParam;
     DustGrain* grain = emitter->mGrainList.mHead->mNext;
     if (grain != emitter->mGrainList.mHead) {
@@ -1428,6 +1425,7 @@ void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
 }
 
 // https://decomp.me/scratch/zFMOx
+// checking collision ?
 void DustBase::fn_8012B918() {
     unkEnManager1Wrapper list = getEnList();
     unkEnManager1Wrapper* pList = &list;
@@ -1461,7 +1459,7 @@ void DustBase::fn_8012B918() {
     }
 }
 
-void DustBase::fn_8012BABC(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
+void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
     emitter->_30 = fn_80017ADC(*(JGeometry::TVec3f*)pos, -1);
     fn_80017EC0(emitter->_30, &emitter->mMinPos, &emitter->mMaxPos);
     emitter->_28 = 0.0f;
@@ -1499,25 +1497,25 @@ void DustBase::fn_8012BABC(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
         emitter->mConeAffectFunc = &DustBase::fn_80129E24;
     }
 
-    emitter->mEmitterUpdateFunc = &DustBase::fn_8012AB24;
+    emitter->mEmitterUpdateFunc = &DustBase::emitDefault;
     switch (emitter->mType) {
     case 0:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012A904;
+        emitter->mEmitterUpdateFunc = &DustBase::emitType0;
         break;
     case 9:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AEBC;
+        emitter->mEmitterUpdateFunc = &DustBase::emitType9;
         break;
     case 10:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AC14;
+        emitter->mEmitterUpdateFunc = &DustBase::emitIce;
         break;
     case 11:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AD4C;
+        emitter->mEmitterUpdateFunc = &DustBase::emitFire;
         break;
     case 12:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AE84;
+        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
         break;
     case 13:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AE84;
+        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
         break;
     case 14:
         emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;

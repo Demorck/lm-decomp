@@ -168,7 +168,7 @@ public:
     void sortActiveEmitter();
     void swapAdjacentEmitter(DustEmitter*, DustEmitter*);
     bool fn_80127CDC(DustEmitter*, GrainParam*);
-    bool fn_80127FF4(DustEmitter*, GrainParam*);
+    bool spawnGrainFromEmitter(DustEmitter*, GrainParam*);
     void fn_801282D8(DustEmitter*);
     BOOL fn_80128424(DustEmitter*, DustGrain*);
     BOOL fn_8012867C(DustEmitter*, DustGrain*);
@@ -203,30 +203,30 @@ public:
     JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
 
     // ptmf 170
-    void fn_8012A904(DustEmitter*);
-    void fn_8012AB24(DustEmitter*);
-    void fn_8012AC14(DustEmitter*);
-    void fn_8012AD4C(DustEmitter*);
-    void fn_8012AEBC(DustEmitter*);
-    void fn_8012AE84(DustEmitter*);
+    void emitType0(DustEmitter*);
+    void emitDefault(DustEmitter*);
+    void emitIce(DustEmitter*);
+    void emitFire(DustEmitter*);
+    void emitType9(DustEmitter*);
+    void emitType12and13(DustEmitter*);
     void fn_8012AFA4(DustEmitter*);
 
     void fn_8012AFDC(s32, s32, f32);
 
     void fn_8012AFDC(s32, s32);
 
-    void fn_8012B03C(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
+    void spawnEmitterGrainsWithVel(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
 
-    void fn_8012B18C(DustEmitter*, Vec*, Vec*, f32);
-    void fn_8012B2A8(DustEmitter*, DustGrain*);
-    void fn_8012B2D0();
-    void fn_8012B308(DustEmitter*);
-    void fn_8012B314();
-    void fn_8012B544(DustEmitter*);
+    void spawnEmitterGrains(DustEmitter*, Vec*, Vec*, f32);
+    void clampMinY(DustEmitter*, DustGrain*);
+    void free();
+    void resetSpawnTimer(DustEmitter*);
+    void setupRender();
+    void setRenderState(DustEmitter*);
     void renderEmitter(Mtx, DustEmitter*);
     void fn_8012B918();
     
-    void fn_8012BABC(Vec*, Vec*, DustEmitter*);
+    void initEmitter(Vec*, Vec*, DustEmitter*);
     void capGrainSpeed(DustGrain*);
     void calcForceThreshold(DustEmitter*);
     bool fn_8012F9C8(DustEmitter*);
