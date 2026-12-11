@@ -46,8 +46,10 @@ void fn_800AD54C(int, int, Unk_800ad3c0*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
 
+void fn_8012D91C(int, Vec*, int, f32);
 Unk450* fn_8014586C();
 Unk450* fn_8014587C();
+void fn_80148144();
 bool fn_801482D4(s32);
 void fn_8015D0FC(Vec*, s32, s32);
 void fn_8016F0E4(void*, DustGrain*);
@@ -131,10 +133,11 @@ extern u8 lbl_803DAB2C[0x20];
 
 //
 
+static DustBase sDust;
+
 dummy_float_data()
 enemies_float_data()
 
-void fn_8012D91C(int, Vec*, int, f32);
 
 static u8 lbl_80374BA0[0x400] = {
 #include "dust/lbl_80374BA0.inc"
@@ -179,9 +182,23 @@ struct Unk_803767fc {
 
 Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
 
-f32 lbl_804D5920 = 1.0f;
+static f32 lbl_804D591C = 25.0f;
+static f32 lbl_804D5920 = 1.0f;
+static f32 lbl_804D5924 = 5.0f;
+static f32 lbl_804D5928 = 3.0f;
+static f32 lbl_804D592C = 0.5f;
+static f32 lbl_804D5930 = 150.0f;
+static f32 lbl_804D5934 = 0.5f;
+static f32 lbl_804D5938 = 80.0f;
 static Koga::CharacterEvent::Message SPRAYED_WITH_ICE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_ICE;
 static Koga::CharacterEvent::Message SPRAYED_WITH_FIRE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_FIRE;
+static u8 lbl_804D5944 = 10;
+static GXColor lbl_804D5948 = {0xDC, 0x6E, 0x32, 0xFF};
+static GXColor lbl_804D594C = {0x32, 0x92, 0xAF, 0xFF};
+static GXColor lbl_804D5950 = {0x00, 0xFA, 0x00, 0xFF};
+static s16 lbl_804D5954 = 300;
+static f32 lbl_804D5958 = 1.25f;
+
 
 static GrainParam sGrainParamTable[17] = {
     // Luigi's Breath
@@ -1657,6 +1674,44 @@ Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}
 void Unk3DC::fn_8012C210(Unk450* _450) {
     _450->mConeLength = _450->mConeStrength * _0C;
     _450->_44 = _450->_28 * _0C;
+}
+
+inline DustEmitter* DustBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
+    DustEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
+    if (grain != nullptr) {
+        grain->mType = type;
+        grain->mParam = sGrainParamTable[grain->mType];
+        calcForceThreshold(grain);
+        initEmitter(pos, vel, grain);
+    }
+    return grain;
+}
+
+void initDustSystem() {
+    fn_80148144();
+    lbl_803767FC._00 = 2;
+    lbl_803767FC._08 = &lbl_803767E4;
+    lbl_803767FC._04 = 0;
+    sDust.fn_8012A598(1500, 15);
+
+    Vec pos9 = {1327.0f, 0.0f, -358.0f};
+    pos9.y = -550.0f + lbl_804D5938;
+    Vec vel9 = {0.0f, 0.0f, 0.0f};
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec pos8a = {2164.0f, -433.0f, -6776.0f};
+    Vec pos8b = {2448.0f, -433.0f, -6778.0f};
+    Vec pos8c = {2847.0f, -363.0f, -6151.0f};
+    Vec pos8d = {2847.0f, -363.0f, -5781.0f};
+
+    sDust.createEmitter(0, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(10, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(9, &pos9, &vel9);
+    sDust.createEmitter(11, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(2, &pos9, &vel9);
+    sDust.createEmitter(8, &pos8a, &up);
+    sDust.createEmitter(8, &pos8b, &up);
+    sDust.createEmitter(8, &pos8c, &up);
+    sDust.createEmitter(8, &pos8d, &up);
 }
 
 void fn_8012D91C(s32, Vec*, u8, f32);

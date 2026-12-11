@@ -233,6 +233,8 @@ public:
     void calcForceThreshold(DustEmitter*);
     bool fn_8012F9C8(DustEmitter*);
 
+    DustEmitter* createEmitter(s32, Vec*, Vec*);
+
 protected:
     /* 0x000 */ DustEmitter* mDustEmitter;
     /* 0x004 */ DustGrain* mDustGrain;
