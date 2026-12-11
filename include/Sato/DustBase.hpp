@@ -85,7 +85,7 @@ struct GrainParam {
     /* 0x68 */ f32 mOrbitAccel;
     /* 0x6C */ f32 mSuckSpeed;
     /* 0x70 */ u8 mFlags;
-    /* 0x71 */ u8 _71;
+    /* 0x71 */ u8 mForceDelay;
     /* 0x72 */ u8 _72;
     /* 0x74 */ f32 mMinScale;
     /* 0x78 */ u8 _78;
@@ -127,7 +127,7 @@ struct DustEmitter {
     /* 0x018 */ Vec mInitVel;
     /* 0x024 */ f32 _24;
     /* 0x028 */ f32 _28;
-    /* 0x02C */ s16 mSuckThreshold;
+    /* 0x02C */ s16 mForceLifeThreshold;
     /* 0x02E */ u8 mSpawnTimer;
     /* 0x030 */ u32 _30;
     /* 0x034 */ u8 _034[0x38 - 0x34];
@@ -228,6 +228,7 @@ public:
     
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
     void capGrainSpeed(DustGrain*);
+    void calcForceThreshold(DustEmitter*);
     bool fn_8012F9C8(DustEmitter*);
 
 protected:

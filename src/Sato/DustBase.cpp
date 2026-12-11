@@ -802,7 +802,7 @@ void DustBase::fn_80129880(DustEmitter* emitter, DustGrain* grain) {
 
 // Probably particles when sucked by the poltergust because there is a cone stuff
 BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 strength, f32 f2, f32 f3) {
-    if (grain->mLifeTime < emitter->mSuckThreshold) {
+    if (grain->mLifeTime < emitter->mForceLifeThreshold) {
         Vec lVec1;
         Vec lVec2;
         Vec lVec3;
@@ -1542,10 +1542,18 @@ void DustBase::capGrainSpeed(DustGrain* grain) {
     }
 }
 
+void DustBase::calcForceThreshold(DustEmitter* emitter) {
+    emitter->mForceLifeThreshold = emitter->mParam.mLifeTime - emitter->mParam.mForceDelay;
+}
+
 // For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
 f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
     f32 x = b * a;
     return c + x;
+}
+
+f32 fn_8012BED4(f32 a, f32 b, f32 c) {
+    return c + 2.0f * b * a * randF();
 }
 
 
