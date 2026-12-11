@@ -905,7 +905,7 @@ BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
     PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
     PSVECScale(vec1, &grain->mVel, lF2);
     PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
-    fn_8012BE5C(grain);
+    capGrainSpeed(grain);
     PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
 
     grain->mSinAngle += param->_48;
@@ -933,7 +933,7 @@ BOOL DustBase::fn_80129E24(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
     PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
     PSVECScale(vec1, &grain->mVel, lF2);
     PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
-    fn_8012BE5C(grain);
+    capGrainSpeed(grain);
     PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
 
     grain->mSinAngle += param->_48;
@@ -976,7 +976,7 @@ BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
     PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
     PSVECScale(vec1, &grain->mVel, lF2);
     PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
-    fn_8012BE5C(grain);
+    capGrainSpeed(grain);
     PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
 
     grain->mSinAngle += param->_48;
@@ -1023,7 +1023,7 @@ void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*,
     PSVECAdd(&accel, &grain->mAccel, &grain->mAccel);
     PSVECScale(vec1, &grain->mVel, lF2);
     PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
-    fn_8012BE5C(grain);
+    capGrainSpeed(grain);
     PSVECAdd(&grain->mPos,&grain->mVel,&grain->mPos);
 
     grain->mSinAngle += param->_48;
@@ -1532,6 +1532,14 @@ void DustBase::fn_8012BABC(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
 
     emitter->mSpawnPos = *pos;
     emitter->mBaseDir = *baseDir;
+}
+
+void DustBase::capGrainSpeed(DustGrain* grain) {
+    if (VECMag(&grain->mVel) > 25.0f) {
+        Vec tmp;
+        PSVECNormalize(&grain->mVel, &tmp);
+        PSVECScale(&tmp, &grain->mVel, 25.0f);
+    }
 }
 
 // For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr

@@ -227,7 +227,7 @@ public:
     void fn_8012B918();
     
     void fn_8012BABC(Vec*, Vec*, DustEmitter*);
-    void fn_8012BE5C(DustGrain*);
+    void capGrainSpeed(DustGrain*);
     bool fn_8012F9C8(DustEmitter*);
 
 protected:
