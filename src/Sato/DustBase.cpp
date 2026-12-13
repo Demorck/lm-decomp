@@ -1767,5 +1767,43 @@ DustEmitter* fn_8012CF10(s32 type) {
     return nullptr;
 }
 
+DustEmitter* fn_8012D024(Vec* pos) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec* vel = &up;
+    return sDust.createEmitter(DustBase::UNK_6, pos, vel);
+}
+
+DustEmitter* fn_8012D144(Vec* pos) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec* vel = &up;
+    return sDust.createEmitter(DustBase::UNK_7, pos, vel);
+}
+
+DustEmitter* fn_8012D264(Vec* pos) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec* vel = &up;
+    return sDust.createEmitter(DustBase::UNK_3, pos, vel);
+}
+
+DustEmitter* fn_8012D384(Vec* pos) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec* vel = &up;
+    return sDust.createEmitter(DustBase::UNK_4, pos, vel);
+}
+
+DustEmitter* fn_8012D4A4() {
+    return sDust.createEmitter(DustBase::UNK_12, &gZeroVec, &gZeroVec);
+}
+
+DustEmitter* fn_8012D5A4() {
+    return sDust.createEmitter(DustBase::UNK_13, &gZeroVec, &gZeroVec);
+}
+
+DustEmitter* fn_8012D6A4(Vec* pos) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec* vel = &up;
+    return sDust.createEmitter(DustBase::UNK_5, pos, vel);
+}
+
 void fn_8012D7C4(DustEmitter*, s32);
 void fn_8012D91C(s32, Vec*, u8, f32);
