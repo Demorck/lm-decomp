@@ -1709,4 +1709,28 @@ bool fn_8012CC60(Character* actor, s32 type) {
     return sDust.fn_80129228(actor, type);
 }
 
+inline bool inline_8012CD0C(s32 unk, Vec* vec2, s32 type) {
+    if (type > 2) {
+        DustEmitter* head = sDust.mActiveDustEmitter.mHead;
+        DustEmitter* next = head->mNext;
+        if (next != head) {
+            do {
+                if (next->mType == type) {
+                    if (sDust.fn_801292D8(unk, vec2, next)) {
+                        return true;
+                    }
+                    return false;
+                }
+                next = next->mNext;
+            } while (next != head);
+            return false;
+        }
+    }
+    return false;
+}
+
+bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
+    return inline_8012CD0C(unk, vec2, type);
+}
+
 void fn_8012D91C(s32, Vec*, u8, f32);
