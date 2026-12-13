@@ -4,6 +4,7 @@
 #include "Sato/saGrainControl.hpp"
 #include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerStatus.hpp"
+#include "Unsorted/character.hpp"
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
@@ -179,7 +180,7 @@ public:
     BOOL fn_80128D58(DustEmitter*, DustGrain*);
     void fn_80128FCC(DustGrain*);    
     void keepGrainPosInEmitterRange(DustEmitter*, DustGrain*);
-    bool fn_80129228(Player*, s32);
+    bool fn_80129228(Character*, s32);
     bool fn_801292D8(s32, Vec*, DustEmitter*);
     void fn_80129374(GrainParam*, DustGrain*);
     void fn_801294D0(GrainParam*, DustGrain*);

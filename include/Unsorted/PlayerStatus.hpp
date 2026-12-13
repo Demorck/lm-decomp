@@ -23,7 +23,7 @@ struct PlayerStatus {
     /* 0x0C */ void* _0C;
     /* 0x10 */ void* _10;
     /* 0x14 */ u16 _14;
-    /* 0x18 */ u32 _18;
+    /* 0x18 */ u32 mActorId;
     /* 0x1C */ u32 _1C;
     /* 0x20 */ u32 _20;
     /* 0x24 */ u32 _24;

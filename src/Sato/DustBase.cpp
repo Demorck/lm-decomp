@@ -12,6 +12,7 @@
 #include "Unsorted/PlayerInteraction.hpp"
 #include "Unsorted/PlayerStatus.hpp"
 #include "Unsorted/804D8BF0.hpp"
+#include "Unsorted/character.hpp"
 #include "dolphin/gx/GXCull.h"
 #include "dolphin/gx/GXDispList.h"
 #include "dolphin/gx/GXEnum.h"
@@ -28,21 +29,13 @@
 
 // Extern stuff
 struct Unk_803767fc;
-struct Unk_800ad3c0 {
-    /* 0x00 */ u8 _00[0x60];
-    /* 0x60 */ s32 _60;
-    /* 0x60 */ s32 _64;
-    /* 0xDC */ u8 _DC[0x110 - 0x68];
-};
 
 u32 fn_80017ADC(JGeometry::TVec3f, int);
 void fn_80017EC0(u32, Vec*, Vec*);
 s32 fn_8001CE1C(u32, u32);
 u16* fn_8001CEAC(u32, u32);
 bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
-u32 fn_800AC2B4(Player*);
-void fn_800ad3c0(Unk_800ad3c0*);
-void fn_800AD54C(int, int, Unk_800ad3c0*);
+u32 fn_800AC2B4(Character*);
 
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
@@ -51,8 +44,10 @@ void fn_8012D91C(int, Vec*, int, f32);
 Unk450* fn_8014586C();
 Unk450* fn_8014587C();
 void fn_80148144();
+void fn_801481CC();
 bool fn_801482D4(s32);
 void fn_8015D0FC(Vec*, s32, s32);
+void fn_8016EF10(void*);
 void fn_8016F0E4(void*, DustGrain*);
 
 
@@ -719,7 +714,7 @@ void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain
     }
 }
 
-bool DustBase::fn_80129228(Player* player, s32 unk) {
+bool DustBase::fn_80129228(Character* player, s32 unk) {
     if (unk >= 0xA) {
         s32 result = fn_800AC2B4(player);
 
@@ -830,18 +825,17 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
         if (dist > 0.0f) PSVECNormalize(&lVec1, &lVec2);
 
         if (dist <= 30.0f) {
-            Unk_800ad3c0 unk;
-            fn_800ad3c0(&unk);
+            PlayerInteractionInfo infos;
             switch (emitter->mType) {
                 case 0x11:
-                    unk._60 = 0;
+                    infos._60 = 0;
                     break;
                 case 1:
-                    unk._60 = 1;
+                    infos._60 = 1;
                     break;
             }
-            unk._64 = emitter->_038;
-            fn_800AD54C(0, 0x13, &unk);
+            infos._64 = emitter->_038;
+            sendPlayerInteraction(0, INTERACTION_UNK_GAS_EFFECT_13, &infos);
             freeGrain(grain);
             return FALSE;
         } 
@@ -1250,7 +1244,7 @@ void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
     PlayerInteractionInfo info;
     info._D4 = int2;
     info._D8 = float1;
-    sendPlayerInteraction(playerID, INTERACTION_UNK_DUST_2E, &info);
+    sendPlayerInteraction(playerID, INTERACTION_UNK_GAS_EFFECT_2E, &info);
 }
 
 void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
@@ -1663,6 +1657,31 @@ void initDustSystem() {
     sDust.createEmitter(8, &pos8b, &up);
     sDust.createEmitter(8, &pos8c, &up);
     sDust.createEmitter(8, &pos8d, &up);
+}
+
+inline void inline_8012cafc() {
+    Character* actor = fn_80069130((fn_800AD39C(0))->mActorId);
+    for (s32 type = 14; type <= 16; type++) {
+        if (sDust.fn_80129228(actor, type)) {
+            PlayerInteractionInfo info;
+            sendPlayerInteraction(0, INTERACTION_UNK_GAS_EFFECT_30, &info);
+            break;
+        }
+    }
+}
+
+void fn_8012CA98() {
+    fn_801481CC();
+    fn_8016EF10(&lbl_803DAAEC);
+    fn_8016EF10(&lbl_803DAB0C);
+    // Probably an inline somewhere
+    if (MainGameScene::sCurMapNo == MAP_BOWSER_ARENA && MainGameScene::sCurMapNo == MAP_BOWSER_ARENA) {
+        fn_8016EF10(&lbl_803DAB2C);
+    }
+
+    sDust.fn_8012B918();
+    inline_8012cafc();
+    sDust.fn_8012A658();
 }
 
 void fn_8012D91C(s32, Vec*, u8, f32);
