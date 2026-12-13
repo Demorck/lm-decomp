@@ -236,7 +236,9 @@ public:
 
     DustEmitter* createEmitter(s32, Vec*, Vec*);
 
-protected:
+
+    saGrainList<DustEmitter> getActiveDustEmitter() { return mActiveDustEmitter; }
+
     /* 0x000 */ DustEmitter* mDustEmitter;
     /* 0x004 */ DustGrain* mDustGrain;
     /* 0x008 */ u8 mIsPaused;

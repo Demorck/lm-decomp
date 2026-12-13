@@ -4,6 +4,7 @@
 #include "Koga/CharacterEventObserver.hpp"
 #include "Sato/EnThought.hpp"
 #include "Sato/saGrainControl.hpp"
+#include "System/Camera.hpp"
 #include "System/MathUtils.hpp"
 #include "System/Memory.hpp"
 #include "System/Scenes/MainGameScene.hpp"
@@ -70,7 +71,6 @@ struct Unk80128fcc_2 {
 extern Vec lbl_80377D00[4];
 extern f32 lbl_80377D30[4][2];
 extern u8 lbl_80377D60[0x20];
-
 extern Unk_804D8BF0_wrapper* lbl_804D8BF0;
 
 extern u8 lbl_803DAAEC[0x20];
@@ -714,8 +714,8 @@ void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain
     }
 }
 
-bool DustBase::fn_80129228(Character* player, s32 unk) {
-    if (unk >= 0xA) {
+bool DustBase::fn_80129228(Character* player, s32 type) {
+    if (type >= 0xA) {
         s32 result = fn_800AC2B4(player);
 
         DustEmitter* head = mActiveDustEmitter.mHead;
@@ -724,7 +724,7 @@ bool DustBase::fn_80129228(Character* player, s32 unk) {
 
         if (next != head) {
             do {
-                if (next->mType == unk) {
+                if (next->mType == type) {
                     if (fn_801292D8(result, pos, next)) return true;
                     return false;
                 }
@@ -1682,6 +1682,31 @@ void fn_8012CA98() {
     sDust.fn_8012B918();
     inline_8012cafc();
     sDust.fn_8012A658();
+}
+
+void fn_8012CB74() {
+    DustEmitter* next;
+    MtxPtr mtx = gCamera._18C;
+    DustEmitter*& head = sDust.mActiveDustEmitter.mHead;
+    if ((next = head->mNext) != head) {
+        sDust.setupRender();
+        do {
+            if (next->mIsActive == true) {
+                sDust.renderEmitter(mtx, next);
+            }
+            next = next->mNext;
+        } while (next != head);
+    }
+    GXSetZCompLoc(GX_TRUE);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
+}
+
+void fn_8012CC24() {
+    sDust.free();
+}
+
+bool fn_8012CC60(Character* actor, s32 type) {
+    return sDust.fn_80129228(actor, type);
 }
 
 void fn_8012D91C(s32, Vec*, u8, f32);
