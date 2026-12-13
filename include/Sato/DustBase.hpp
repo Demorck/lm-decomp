@@ -129,13 +129,13 @@ struct DustEmitter {
     /* 0x00C */ Vec mBaseDir;
     /* 0x018 */ Vec mInitVel;
     /* 0x024 */ f32 _24;
-    /* 0x028 */ f32 _28;
+    /* 0x028 */ f32 mEmitRate;
     /* 0x02C */ s16 mForceLifeThreshold;
     /* 0x02E */ u8 mSpawnTimer;
     /* 0x030 */ u32 _30;
     /* 0x034 */ u8 _034[0x38 - 0x34];
     /* 0x038 */ u32 _038;
-    /* 0x03C */ bool isVisible;
+    /* 0x03C */ bool mIsStopped;
     /* 0x03D */ bool mIsActive;
     /* 0x03E */ bool _3E;
     /* 0x040 */ saGrainList<DustGrain> mGrainList;
@@ -153,7 +153,7 @@ struct DustEmitter {
     /* 0x1A0 */ Vec mSpawnPos;
     /* 0x1AC */ s32 mType;
     /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
-    /* 0x1B4 */ u8 _1B4;
+    /* 0x1B4 */ u8 mDefaultSpawnCount;
 };
 
 class DustBase {

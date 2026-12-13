@@ -41,7 +41,7 @@ u32 fn_800AC2B4(Character*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
 
-void fn_8012D7C4(DustEmitter*, s32);
+void stopEmitter(DustEmitter*, bool);
 void fn_8012D91C(int, Vec*, int, f32);
 
 Unk450* fn_8014586C();
@@ -1068,7 +1068,7 @@ void DustBase::fn_8012A658() {
                     fn_801282D8(emitter);
                 }
                 
-                if (emitter->isVisible) {
+                if (emitter->mIsStopped) {
                     if (!fn_8012A7DC(emitter)) {
                         DustEmitter* next = emitter->mNext;
                         freeEmitter(emitter);
@@ -1217,8 +1217,8 @@ void DustBase::emitFire(DustEmitter* emitter) {
 }
 
 void DustBase::emitType12and13(DustEmitter* emitter) {
-    if (emitter->_28 != 0.0f) {
-        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->_28);
+    if (emitter->mEmitRate != 0.0f) {
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->mEmitRate);
     }
 }
 
@@ -1237,8 +1237,8 @@ void DustBase::emitType9(DustEmitter* emitter) {
 }
 
 void DustBase::fn_8012AFA4(DustEmitter* emitter) {
-    if (emitter->_28 > 0.0f) {
-        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->_28);
+    if (emitter->mEmitRate > 0.0f) {
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->mEmitRate);
     }
 }
 
@@ -1477,9 +1477,9 @@ void DustBase::fn_8012B918() {
 void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
     emitter->_30 = fn_80017ADC(*(JGeometry::TVec3f*)pos, -1);
     fn_80017EC0(emitter->_30, &emitter->mMinPos, &emitter->mMaxPos);
-    emitter->_28 = 0.0f;
-    emitter->isVisible = false;
-    emitter->_1B4 = emitter->mParam.mSpawnCount;
+    emitter->mEmitRate = 0.0f;
+    emitter->mIsStopped = false;
+    emitter->mDefaultSpawnCount = emitter->mParam.mSpawnCount;
 
 
     if (emitter->mType >= 9 && emitter->mType <= 12) {
@@ -1739,7 +1739,7 @@ DustEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
     u8 min = minU8(count, lbl_804D5944);
     DustEmitter* emitter = sDust.addEmitterToActiveList(sDust.takeFreeEmitter());
     if (emitter != nullptr) {
-        emitter->mType = 1;
+        emitter->mType = DustBase::UNK_1;
         emitter->mParam = sGrainParamTable[emitter->mType];
         sDust.calcForceThreshold(emitter);
         if (min) {
@@ -1751,11 +1751,11 @@ DustEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
     return emitter;
 }
 
-void fn_8012CECC(DustEmitter* emitter) {
-    fn_8012D7C4(emitter, 1);
+void destroyEmitter(DustEmitter* emitter) {
+    stopEmitter(emitter, true);
 }
 
-void fn_8012CEF0(DustEmitter* emitter, u8 count) {
+void setEmitterCount(DustEmitter* emitter, u8 count) {
     emitter->mParam.mSpawnCount = minU8(count, lbl_804D5944);
 }
 
@@ -1805,5 +1805,34 @@ DustEmitter* fn_8012D6A4(Vec* pos) {
     return sDust.createEmitter(DustBase::UNK_5, pos, vel);
 }
 
-void fn_8012D7C4(DustEmitter*, s32);
+void stopEmitter(DustEmitter* emitter, bool unk) {
+    if (emitter == nullptr) return;
+
+    if (unk) {
+        sDust.freeEmitter(emitter);
+        return;
+    }
+
+    if (!emitter->mIsStopped) {
+        emitter->mParam.mSpawnCount = 0;
+        emitter->mIsStopped = true;
+    }
+}
+
+u8 getDefaultStopCount(DustEmitter* emitter) {
+    return emitter->mDefaultSpawnCount;
+}
+
+void setEmitterSpawnCount(DustEmitter* emitter, u8 count) {
+    if (!emitter->mIsStopped) {
+        emitter->mParam.mSpawnCount = minU8(count, emitter->mDefaultSpawnCount);
+    }
+}
+
+void setEmitterParams(DustEmitter* emitter, Vec* pos, Vec* dir, f32 emitRate) {
+    emitter->mSpawnPos = *pos;
+    emitter->mBaseDir = *dir;
+    emitter->mEmitRate = emitRate;
+}
+
 void fn_8012D91C(s32, Vec*, u8, f32);
