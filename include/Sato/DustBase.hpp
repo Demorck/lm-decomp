@@ -158,6 +158,26 @@ struct DustEmitter {
 
 class DustBase {
 public: 
+    enum GAS_TYPE {
+        LUIGI_BREATH,
+        UNK_1,
+        UNK_2,
+        UNK_3,
+        UNK_4,
+        UNK_5,
+        UNK_6,
+        UNK_7,
+        UNK_8,
+        UNK_9,
+        UNK_10,
+        UNK_11,
+        UNK_12,
+        UNK_13,
+        UNK_14,
+        UNK_15,
+        UNK_16,
+    };
+
     DustBase();
     // no dtor ?
 
@@ -235,9 +255,6 @@ public:
     bool fn_8012F9C8(DustEmitter*);
 
     DustEmitter* createEmitter(s32, Vec*, Vec*);
-
-
-    saGrainList<DustEmitter> getActiveDustEmitter() { return mActiveDustEmitter; }
 
     /* 0x000 */ DustEmitter* mDustEmitter;
     /* 0x004 */ DustGrain* mDustGrain;

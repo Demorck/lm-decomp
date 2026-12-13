@@ -41,7 +41,9 @@ u32 fn_800AC2B4(Character*);
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
 
+void fn_8012D7C4(DustEmitter*, s32);
 void fn_8012D91C(int, Vec*, int, f32);
+
 Unk450* fn_8014586C();
 Unk450* fn_8014587C();
 void fn_80148144();
@@ -1733,4 +1735,37 @@ bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
     return inline_8012CD0C(unk, vec2, type);
 }
 
+DustEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
+    u8 min = minU8(count, lbl_804D5944);
+    DustEmitter* emitter = sDust.addEmitterToActiveList(sDust.takeFreeEmitter());
+    if (emitter != nullptr) {
+        emitter->mType = 1;
+        emitter->mParam = sGrainParamTable[emitter->mType];
+        sDust.calcForceThreshold(emitter);
+        if (min) {
+            emitter->mParam.mSpawnCount = min;
+        }
+        sDust.initEmitter(pos, baseDir, emitter);
+    }
+
+    return emitter;
+}
+
+void fn_8012CECC(DustEmitter* emitter) {
+    fn_8012D7C4(emitter, 1);
+}
+
+void fn_8012CEF0(DustEmitter* emitter, u8 count) {
+    emitter->mParam.mSpawnCount = minU8(count, lbl_804D5944);
+}
+
+DustEmitter* fn_8012CF10(s32 type) {
+    if (type - 14 <= 2) {
+        return sDust.createEmitter(type, &gZeroVec, &gZeroVec);
+    }
+
+    return nullptr;
+}
+
+void fn_8012D7C4(DustEmitter*, s32);
 void fn_8012D91C(s32, Vec*, u8, f32);

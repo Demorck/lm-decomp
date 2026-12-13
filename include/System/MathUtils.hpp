@@ -30,6 +30,7 @@ static inline f32 randF() { return RANDF(); }
 static inline f32 maxF(f32 a, f32 b) { return a > b ? a : b; }
 static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 static inline s16 minS16(s16 a, s16 b) { return a > b ? b : a; }
+static inline u8 minU8(u8 a, u8 b) { return a > b ? b : a; }
 
 // TODO determine if this TU owns this, if ResetGX owns this, whatever the case may be.
 // TODO declared here for now though, defined in ResetGX.cpp
