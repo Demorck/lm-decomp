@@ -20,6 +20,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXLighting.h"
 #include "dolphin/gx/GXPixel.h"
+#include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXTev.h"
 #include "dolphin/gx/GXTexture.h"
 #include "dolphin/gx/GXTransform.h"
@@ -31,6 +32,7 @@
 // Extern stuff
 struct Unk_803767fc;
 
+void fn_80016C98(u32, Vec*, GXColor, u16, u16);
 u32 fn_80017ADC(JGeometry::TVec3f, int);
 void fn_80017EC0(u32, Vec*, Vec*);
 s32 fn_8001CE1C(u32, u32);
@@ -42,8 +44,9 @@ void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
 
 void stopEmitter(DustEmitter*, bool);
-void fn_8012D91C(int, Vec*, int, f32);
+void fn_8012D91C(u32, Vec*, bool, f32);
 
+s32 fn_8012DB68(s32, s32);
 Unk450* fn_8014586C();
 Unk450* fn_8014587C();
 void fn_80148144();
@@ -1194,7 +1197,7 @@ void DustBase::emitIce(DustEmitter* emitter) {
         if (status->_44->_2C) {
             fn_8012AFDC(0, 2,  status->_44->_2C);
         }
-        fn_8012D91C(0, _450->mOrigin, 0, status->_44->_2C);
+        fn_8012D91C(0, _450->mOrigin, false, status->_44->_2C);
     }
 }
 
@@ -1212,7 +1215,7 @@ void DustBase::emitFire(DustEmitter* emitter) {
         if (status->_44->_2C) {
             fn_8012AFDC(0, 0, status->_44->_2C);
         }
-        fn_8012D91C(1, _450->mOrigin, 0, status->_44->_2C);
+        fn_8012D91C(1, _450->mOrigin, false, status->_44->_2C);
     }
 }
 
@@ -1835,4 +1838,33 @@ void setEmitterParams(DustEmitter* emitter, Vec* pos, Vec* dir, f32 emitRate) {
     emitter->mEmitRate = emitRate;
 }
 
-void fn_8012D91C(s32, Vec*, u8, f32);
+void fn_8012D91C(u32 type, Vec* pos, bool unk, f32 emitRate) {
+    if (emitRate != 0.0f) {
+        GXColor color;
+        u16 range = emitRate * lbl_804D5954;
+        u16 radius = maxU16((u16)(80.0f) * emitRate, 1);
+        switch (type) {
+            case 1:
+                color = lbl_804D5948;
+                break;
+            case 0:
+                color = lbl_804D594C;
+                break;
+            case 2:
+                color = lbl_804D5950;
+                break;
+        }
+
+        if (unk) {
+            range = range * lbl_804D5958;
+            radius = radius * lbl_804D5958;
+            u8 r = fn_8012DB68((s32)(color.r * lbl_804D5958), 0xFF);
+            u8 g = fn_8012DB68((s32)(color.g * lbl_804D5958), 0xFF);
+            u8 b = fn_8012DB68((s32)(color.b * lbl_804D5958), 0xFF);
+            color.r = fn_8012DB68(r, 0xFF);
+            color.g = fn_8012DB68(g, 0xFF);
+            color.b = fn_8012DB68(b, 0xFF);
+        }
+        fn_80016C98(1, pos, color, range, radius);
+    }
+}
