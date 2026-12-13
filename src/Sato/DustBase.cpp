@@ -88,33 +88,35 @@ static DustBase sDust;
 
 dummy_float_data()
 enemies_float_data()
+static const Vec lbl_8020CBA8 = {0.0f, 1.0f, 0.0f};
+static const Vec lbl_8020CBB4 = {0.0f, 1.0f, 0.0f};
+static Vec lbl_80374B78 = {0.0f, -1.0f, 0.0f};
 
-
-static u8 lbl_80374BA0[0x400] = {
+static u8 lbl_80374BA0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_80374BA0.inc"
 };
 
-static u8 lbl_80374FA0[0x400] = {
+static u8 lbl_80374FA0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_80374FA0.inc"
 };
 
-static u8 lbl_803753A0[0x400] = {
+static u8 lbl_803753A0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_803753A0.inc"
 };
 
-static u8 lbl_803757A0[0x400] = {
+static u8 lbl_803757A0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_803757A0.inc"
 };
 
-static u8 lbl_80375BA0[0x400] = {
+static u8 lbl_80375BA0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_80375BA0.inc"
 };
 
-static u8 lbl_80375FA0[0x400] = {
+static u8 lbl_80375FA0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_80375FA0.inc"
 };
 
-static u8 lbl_803763A0[0x400] = {
+static u8 lbl_803763A0[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_803763A0.inc"
 };
 
@@ -123,8 +125,10 @@ static u8* lbl_803767A0[7] = {
 };
 
 static GXTexMapID lbl_803767BC[7] = {GX_TEXMAP0, GX_TEXMAP1, GX_TEXMAP2, GX_TEXMAP3, GX_TEXMAP4, GX_TEXMAP5, GX_TEXMAP6};
-
+static Vec lbl_803767D8 = {2.0f, 1.2f, 2.0f};
 Vec lbl_803767E4 = {100.0f, 100.0f, 100.0f};
+static Vec lbl_803767F0 = {0.0f, 0.0f, 0.0f};
+
 struct Unk_803767fc {
     u32 _00;
     u32 _04;
@@ -133,20 +137,24 @@ struct Unk_803767fc {
 
 Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
 
-static f32 lbl_804D591C = 25.0f;
-static f32 lbl_804D5920 = 1.0f;
-static f32 lbl_804D5924 = 5.0f;
-static f32 lbl_804D5928 = 3.0f;
+struct GasEvent : public Koga::CharacterEvent {
+    GasEvent() : Koga::CharacterEvent(Koga::CharacterEvent::MESSAGE_TRUE) {}
+};
+
+static f32 sMaxGrainSpeed = 25.0f;
+static f32 sBaseSpeedScale = 1.0f;
+static f32 sNormalVelScale = 5.0f;
+static f32 sMinVelScale = 3.0f;
 static f32 lbl_804D592C = 0.5f;
 static f32 lbl_804D5930 = 150.0f;
-static f32 lbl_804D5934 = 0.5f;
-static f32 lbl_804D5938 = 80.0f;
-static Koga::CharacterEvent::Message SPRAYED_WITH_ICE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_ICE;
-static Koga::CharacterEvent::Message SPRAYED_WITH_FIRE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_FIRE;
-static u8 lbl_804D5944 = 10;
-static GXColor lbl_804D5948 = {0xDC, 0x6E, 0x32, 0xFF};
-static GXColor lbl_804D594C = {0x32, 0x92, 0xAF, 0xFF};
-static GXColor lbl_804D5950 = {0x00, 0xFA, 0x00, 0xFF};
+static f32 sMinScaleThreshold = 0.5f;
+static f32 sEmitterType9OffsetY = 80.0f;
+static Koga::CharacterEvent::Message sMessageSprayedWithIce = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_ICE;
+static Koga::CharacterEvent::Message sMessageSprayedWithFire = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_FIRE;
+static u8 sMaxSpawnCount = 10;
+static GXColor sFireColor = {0xDC, 0x6E, 0x32, 0xFF};
+static GXColor sIceColor = {0x32, 0x92, 0xAF, 0xFF};
+static GXColor sGasColor = {0x00, 0xFA, 0x00, 0xFF};
 static s16 lbl_804D5954 = 300;
 static f32 lbl_804D5958 = 1.25f;
 
@@ -1031,13 +1039,13 @@ void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*,
 
     f32 k = dist > 1.0f ? strength / dist : strength;
     f32 lF1 = k * param->mOrbitAccel;
-    f32 lF2 = maxF(5.0f * (k * param->mSuckSpeed), 3.0f);
+    f32 lF2 = maxF(sNormalVelScale * (k * param->mSuckSpeed), sMinVelScale);
     Vec rand;
     Vec lVec2;
     Vec accel;
     fn_8015D0FC(&rand, 0x1000, 0x1000); // prob a rand vector from a BAM amplitude
     PSVECCrossProduct(&rand, vec1, &lVec2);
-    PSVECScale(&lVec2, &accel, lF1 * lbl_804D5920); // idk why this label exists
+    PSVECScale(&lVec2, &accel, lF1 * sBaseSpeedScale);
     PSVECAdd(&accel, &grain->mAccel, &grain->mAccel);
     PSVECScale(vec1, &grain->mVel, lF2);
     PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
@@ -1185,7 +1193,7 @@ void DustBase::emitDefault(DustEmitter* emitter) {
 
 void DustBase::emitIce(DustEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
-    if (status->_709 == 0 || status->_30->getCharacter()->mFlags & 0x10) {
+    if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
     }
 
@@ -1266,9 +1274,9 @@ void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* sta
         PSVECAdd(&emitter->mInitVel, &v, &emitter->mInitVel);
         PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
         param->mCurrentScale = f1 * param->_0C;
-        param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
+        param->mCurrentMinScale = f1 < sMinScaleThreshold ? 0.0f : param->mMinScale * f1;
         emitter->mSpawnPos = *vec1;
-        param->_90 = 150.0f * (4.0f - 3.0f * f1);
+        param->_90 = lbl_804D5930 * (4.0f - 3.0f * f1);
         for (u8 i = 0; i < param->mSpawnCount; i++) {
             spawnGrainFromEmitter(emitter, param);
         }
@@ -1286,9 +1294,9 @@ void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f3
     PSVECScale(vec2, &emitter->mInitVel, f1 * param->_14);
     PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
     param->mCurrentScale = f1 * param->_0C;
-    param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
+    param->mCurrentMinScale = f1 < sMinScaleThreshold ? 0.0f : param->mMinScale * f1;
     emitter->mSpawnPos = *vec1;
-    param->_90 = 150.0f * (4.0f - 3.0f * f1) * 0.5f;
+    param->_90 = lbl_804D5930 * (4.0f - 3.0f * f1) * lbl_804D592C;
     for (u8 i = 0; i < param->mSpawnCount; i++) {
         spawnGrainFromEmitter(emitter, param);
     }
@@ -1457,14 +1465,14 @@ void DustBase::fn_8012B918() {
         if (fn_8001CE1C(enemy->_B4 >> 24, 0) != 0 || fn_8001CE1C(enemy->_B4 >> 24, 1) != 0) {
             for (s32 i = 10; i < 17; i++) {
                 if (fn_80129228((Player*)enemy, i)) {
-                    Koga::CharacterEvent event(Koga::CharacterEvent::MESSAGE_TRUE);
+                    GasEvent event;
                     s32 type = i;
                     switch (type) {
                         case 10:
-                            event.mMessage = SPRAYED_WITH_ICE;
+                            event.mMessage = sMessageSprayedWithIce;
                             break;
                         case 11:
-                            event.mMessage = SPRAYED_WITH_FIRE;
+                            event.mMessage = sMessageSprayedWithFire;
                             break;
                     }
                     current->_0->fn_800C0F08(event);
@@ -1551,10 +1559,10 @@ void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
 }
 
 void DustBase::capGrainSpeed(DustGrain* grain) {
-    if (VECMag(&grain->mVel) > 25.0f) {
+    if (VECMag(&grain->mVel) > sMaxGrainSpeed) {
         Vec tmp;
         PSVECNormalize(&grain->mVel, &tmp);
-        PSVECScale(&tmp, &grain->mVel, 25.0f);
+        PSVECScale(&tmp, &grain->mVel, sMaxGrainSpeed);
     }
 }
 
@@ -1645,7 +1653,7 @@ void initDustSystem() {
     sDust.fn_8012A598(1500, 15);
 
     Vec pos9 = {1327.0f, 0.0f, -358.0f};
-    pos9.y = -550.0f + lbl_804D5938;
+    pos9.y = -550.0f + sEmitterType9OffsetY;
     Vec vel9 = {0.0f, 0.0f, 0.0f};
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec pos8a = {2164.0f, -433.0f, -6776.0f};
@@ -1739,7 +1747,7 @@ bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
 }
 
 DustEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
-    u8 min = minU8(count, lbl_804D5944);
+    u8 min = minU8(count, sMaxSpawnCount);
     DustEmitter* emitter = sDust.addEmitterToActiveList(sDust.takeFreeEmitter());
     if (emitter != nullptr) {
         emitter->mType = DustBase::UNK_1;
@@ -1759,7 +1767,7 @@ void destroyEmitter(DustEmitter* emitter) {
 }
 
 void setEmitterCount(DustEmitter* emitter, u8 count) {
-    emitter->mParam.mSpawnCount = minU8(count, lbl_804D5944);
+    emitter->mParam.mSpawnCount = minU8(count, sMaxSpawnCount);
 }
 
 DustEmitter* fn_8012CF10(s32 type) {
@@ -1845,13 +1853,13 @@ void fn_8012D91C(u32 type, Vec* pos, bool unk, f32 emitRate) {
         u16 radius = maxU16((u16)(80.0f) * emitRate, 1);
         switch (type) {
             case 1:
-                color = lbl_804D5948;
+                color = sFireColor;
                 break;
             case 0:
-                color = lbl_804D594C;
+                color = sIceColor;
                 break;
             case 2:
-                color = lbl_804D5950;
+                color = sGasColor;
                 break;
         }
 

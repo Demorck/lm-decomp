@@ -730,6 +730,7 @@ Sato/DustBase.cpp:
 	.ctors      start:0x8020BCC0 end:0x8020BCC4
 	.rodata     start:0x8020CBA8 end:0x8020CCA0
 	.data       start:0x80374B40 end:0x803774F8
+	.bss        start:0x803D7F00 end:0x803D8358
 	.sdata      start:0x804D5918 end:0x804D5960
 	.sdata2     start:0x804DC258 end:0x804DC2E0
 
