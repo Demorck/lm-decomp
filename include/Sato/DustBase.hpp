@@ -1,5 +1,5 @@
-#ifndef DUST_BASE_HPP
-#define DUST_BASE_HPP
+#ifndef Gas_BASE_HPP
+#define Gas_BASE_HPP
 
 #include "Sato/saGrainControl.hpp"
 #include "Unsorted/Player.hpp"
@@ -40,7 +40,7 @@ struct Unk450 {
     void initFrom804D8BF0(f32);
 };
 
-struct DustGrain {
+struct GasGrain {
     /* 0x00 */ Vec mPos;
     /* 0x0C */ Vec mAccel;
     /* 0x18 */ Vec mVel;
@@ -55,8 +55,8 @@ struct DustGrain {
     /* 0x40 */ bool _40;
     /* 0x44 */ s32 _44;
     /* 0x48 */ s32 mState;
-    /* 0x4C */ DustGrain* mNext;
-    /* 0x50 */ DustGrain* mPrev;
+    /* 0x4C */ GasGrain* mNext;
+    /* 0x50 */ GasGrain* mPrev;
 };
 
 struct GrainParam {
@@ -115,16 +115,16 @@ struct Unk3DC {
     void fn_8012C210(Unk450*);
 };
 
-class DustBase;
-struct DustEmitter;
-typedef BOOL (DustBase::*ConeForceFunc)(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
-typedef BOOL (DustBase::*GrainUpdateFunc)(DustEmitter*, DustGrain*);
-typedef void (DustBase::*CollisionFunc)(DustEmitter*, DustGrain*);
-typedef void (DustBase::*EmitterUpdateFunc)(DustEmitter*);
-typedef BOOL (DustBase::*ConeAffectFunc)(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
-typedef void (*DustPTMFPlaceholder2)(f32 a, f32 b, f32 c);
+class GasBase;
+struct GasEmitter;
+typedef BOOL (GasBase::*ConeForceFunc)(GasGrain*, GasEmitter*, Vec*, Vec*, f32, f32, f32);
+typedef BOOL (GasBase::*GrainUpdateFunc)(GasEmitter*, GasGrain*);
+typedef void (GasBase::*CollisionFunc)(GasEmitter*, GasGrain*);
+typedef void (GasBase::*EmitterUpdateFunc)(GasEmitter*);
+typedef BOOL (GasBase::*ConeAffectFunc)(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
+typedef void (*GasPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
-struct DustEmitter {
+struct GasEmitter {
     /* 0x000 */ u8 _000[0x0C];
     /* 0x00C */ Vec mBaseDir;
     /* 0x018 */ Vec mInitVel;
@@ -138,10 +138,10 @@ struct DustEmitter {
     /* 0x03C */ bool mIsStopped;
     /* 0x03D */ bool mIsActive;
     /* 0x03E */ bool _3E;
-    /* 0x040 */ saGrainList<DustGrain> mGrainList;
+    /* 0x040 */ saGrainList<GasGrain> mGrainList;
     /* 0x098 */ GrainParam mParam;
-    /* 0x140 */ DustEmitter* mNext;
-    /* 0x144 */ DustEmitter* mPrev;
+    /* 0x140 */ GasEmitter* mNext;
+    /* 0x144 */ GasEmitter* mPrev;
     /* 0x148 */ Unk450* _148;
     /* 0x14C */ ConeForceFunc mConeForceFunc;
     /* 0x158 */ GrainUpdateFunc mGrainUpdateFunc;
@@ -152,11 +152,11 @@ struct DustEmitter {
     /* 0x194 */ Vec mMaxPos;
     /* 0x1A0 */ Vec mSpawnPos;
     /* 0x1AC */ s32 mType;
-    /* 0x1B0 */ DustPTMFPlaceholder2 _ptmf1B0;
+    /* 0x1B0 */ GasPTMFPlaceholder2 _ptmf1B0;
     /* 0x1B4 */ u8 mDefaultSpawnCount;
 };
 
-class DustBase {
+class GasBase {
 public: 
     enum GAS_TYPE {
         LUIGI_BREATH,
@@ -178,90 +178,90 @@ public:
         UNK_16,
     };
 
-    DustBase();
+    GasBase();
     // no dtor ?
 
     void init(u16, u16);
-    DustGrain* takeFreeGrain();
-    bool addGrainToEmitter(DustEmitter*, DustGrain*);
-    void freeGrain(DustGrain*);
-    DustEmitter* takeFreeEmitter();
-    DustEmitter* addEmitterToActiveList(DustEmitter*);
-    void freeEmitter(DustEmitter*);
+    GasGrain* takeFreeGrain();
+    bool addGrainToEmitter(GasEmitter*, GasGrain*);
+    void freeGrain(GasGrain*);
+    GasEmitter* takeFreeEmitter();
+    GasEmitter* addEmitterToActiveList(GasEmitter*);
+    void freeEmitter(GasEmitter*);
     void sortActiveEmitter();
-    void swapAdjacentEmitter(DustEmitter*, DustEmitter*);
-    bool fn_80127CDC(DustEmitter*, GrainParam*);
-    bool spawnGrainFromEmitter(DustEmitter*, GrainParam*);
-    void fn_801282D8(DustEmitter*);
-    BOOL fn_80128424(DustEmitter*, DustGrain*);
-    BOOL fn_8012867C(DustEmitter*, DustGrain*);
-    BOOL fn_801288F4(DustEmitter*, DustGrain*);
-    BOOL fn_80128AD8(DustEmitter*, DustGrain*);
-    BOOL fn_80128D58(DustEmitter*, DustGrain*);
-    void fn_80128FCC(DustGrain*);    
-    void keepGrainPosInEmitterRange(DustEmitter*, DustGrain*);
+    void swapAdjacentEmitter(GasEmitter*, GasEmitter*);
+    bool fn_80127CDC(GasEmitter*, GrainParam*);
+    bool spawnGrainFromEmitter(GasEmitter*, GrainParam*);
+    void fn_801282D8(GasEmitter*);
+    BOOL fn_80128424(GasEmitter*, GasGrain*);
+    BOOL fn_8012867C(GasEmitter*, GasGrain*);
+    BOOL fn_801288F4(GasEmitter*, GasGrain*);
+    BOOL fn_80128AD8(GasEmitter*, GasGrain*);
+    BOOL fn_80128D58(GasEmitter*, GasGrain*);
+    void fn_80128FCC(GasGrain*);    
+    void keepGrainPosInEmitterRange(GasEmitter*, GasGrain*);
     bool fn_80129228(Character*, s32);
-    bool fn_801292D8(s32, Vec*, DustEmitter*);
-    void fn_80129374(GrainParam*, DustGrain*);
-    void fn_801294D0(GrainParam*, DustGrain*);
-    void fn_8012962C(DustEmitter*, DustGrain*);
-    void fn_80129770(DustEmitter*, DustGrain*);
-    void fn_80129880(DustEmitter*, DustGrain*);
+    bool fn_801292D8(s32, Vec*, GasEmitter*);
+    void fn_80129374(GrainParam*, GasGrain*);
+    void fn_801294D0(GrainParam*, GasGrain*);
+    void fn_8012962C(GasEmitter*, GasGrain*);
+    void fn_80129770(GasEmitter*, GasGrain*);
+    void fn_80129880(GasEmitter*, GasGrain*);
 
 
     // ptmf Unk2 functions
     // 14c
-    BOOL fn_8012989C(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
-    BOOL fn_80129A98(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
-    BOOL fn_80129BC0(DustGrain*, DustEmitter*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_8012989C(GasGrain*, GasEmitter*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_80129A98(GasGrain*, GasEmitter*, Vec*, Vec*, f32, f32, f32);
+    BOOL fn_80129BC0(GasGrain*, GasEmitter*, Vec*, Vec*, f32, f32, f32);
 
-    BOOL fn_80129C50(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
-    BOOL fn_80129E24(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
-    BOOL fn_8012A0DC(DustEmitter*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_80129C50(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_80129E24(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL fn_8012A0DC(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
 
-    void fn_8012A384(GrainParam*, DustGrain*, Vec*, Vec*, Vec*, f32, f32);
+    void fn_8012A384(GrainParam*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
     void fn_8012A598(u16, u16);
     void fn_8012A658();
-    bool fn_8012A7DC(DustEmitter*);
-    JGeometry::TVec3f fn_8012A7FC(DustGrain*, Vec*, Vec*, Vec*);
+    bool fn_8012A7DC(GasEmitter*);
+    JGeometry::TVec3f fn_8012A7FC(GasGrain*, Vec*, Vec*, Vec*);
 
     // ptmf 170
-    void emitType0(DustEmitter*);
-    void emitDefault(DustEmitter*);
-    void emitIce(DustEmitter*);
-    void emitFire(DustEmitter*);
-    void emitType9(DustEmitter*);
-    void emitType12and13(DustEmitter*);
-    void fn_8012AFA4(DustEmitter*);
+    void emitType0(GasEmitter*);
+    void emitDefault(GasEmitter*);
+    void emitIce(GasEmitter*);
+    void emitFire(GasEmitter*);
+    void emitType9(GasEmitter*);
+    void emitType12and13(GasEmitter*);
+    void fn_8012AFA4(GasEmitter*);
 
     void fn_8012AFDC(s32, s32, f32);
 
     void fn_8012AFDC(s32, s32);
 
-    void spawnEmitterGrainsWithVel(DustEmitter*, PlayerStatus*, Vec*, Vec*, f32);
+    void spawnEmitterGrainsWithVel(GasEmitter*, PlayerStatus*, Vec*, Vec*, f32);
 
-    void spawnEmitterGrains(DustEmitter*, Vec*, Vec*, f32);
-    void clampMinY(DustEmitter*, DustGrain*);
+    void spawnEmitterGrains(GasEmitter*, Vec*, Vec*, f32);
+    void clampMinY(GasEmitter*, GasGrain*);
     void free();
-    void resetSpawnTimer(DustEmitter*);
+    void resetSpawnTimer(GasEmitter*);
     void setupRender();
-    void setRenderState(DustEmitter*);
-    void renderEmitter(Mtx, DustEmitter*);
+    void setRenderState(GasEmitter*);
+    void renderEmitter(Mtx, GasEmitter*);
     void fn_8012B918();
     
-    void initEmitter(Vec*, Vec*, DustEmitter*);
-    void capGrainSpeed(DustGrain*);
-    void calcForceThreshold(DustEmitter*);
-    bool fn_8012F9C8(DustEmitter*);
+    void initEmitter(Vec*, Vec*, GasEmitter*);
+    void capGrainSpeed(GasGrain*);
+    void calcForceThreshold(GasEmitter*);
+    bool fn_8012F9C8(GasEmitter*);
 
-    DustEmitter* createEmitter(s32, Vec*, Vec*);
+    GasEmitter* createEmitter(s32, Vec*, Vec*);
 
-    /* 0x000 */ DustEmitter* mDustEmitter;
-    /* 0x004 */ DustGrain* mDustGrain;
+    /* 0x000 */ GasEmitter* mGasEmitter;
+    /* 0x004 */ GasGrain* mGasGrain;
     /* 0x008 */ u8 mIsPaused;
-    /* 0x00C */ saGrainList<DustGrain> mFreeDustGrain;
-    /* 0x064 */ saGrainList<DustEmitter> mFreeDustEmitter;
-    /* 0x220 */ saGrainList<DustEmitter> mActiveDustEmitter;
+    /* 0x00C */ saGrainList<GasGrain> mFreeGasGrain;
+    /* 0x064 */ saGrainList<GasEmitter> mFreeGasEmitter;
+    /* 0x220 */ saGrainList<GasEmitter> mActiveGasEmitter;
     /* 0x3DC */ Unk3DC _3DC;
     /* 0x450 */ Unk450* _450;
     /* 0x454 */ Unk450* _454;

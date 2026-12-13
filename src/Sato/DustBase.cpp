@@ -37,13 +37,13 @@ u32 fn_80017ADC(JGeometry::TVec3f, int);
 void fn_80017EC0(u32, Vec*, Vec*);
 s32 fn_8001CE1C(u32, u32);
 u16* fn_8001CEAC(u32, u32);
-bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
+bool fn_800AC194(Unk_803767fc*, Vec*, GasGrain*, s32, Vec*);
 u32 fn_800AC2B4(Character*);
 
 void fn_800BCEF8(void*, u32);
 void fn_800BD1EC(void*, void*, u32);
 
-void stopEmitter(DustEmitter*, bool);
+void stopEmitter(GasEmitter*, bool);
 void fn_8012D91C(u32, Vec*, bool, f32);
 
 s32 fn_8012DB68(s32, s32);
@@ -54,7 +54,7 @@ void fn_801481CC();
 bool fn_801482D4(s32);
 void fn_8015D0FC(Vec*, s32, s32);
 void fn_8016EF10(void*);
-void fn_8016F0E4(void*, DustGrain*);
+void fn_8016F0E4(void*, GasGrain*);
 
 
 struct Unk80128fcc_1 {
@@ -84,7 +84,7 @@ extern u8 lbl_803DAB2C[0x20];
 
 //
 
-static DustBase sDust;
+static GasBase sGas;
 
 dummy_float_data()
 enemies_float_data()
@@ -93,31 +93,31 @@ static const Vec lbl_8020CBB4 = {0.0f, 1.0f, 0.0f};
 static Vec lbl_80374B78 = {0.0f, -1.0f, 0.0f};
 
 static u8 lbl_80374BA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_80374BA0.inc"
+#include "Gas/lbl_80374BA0.inc"
 };
 
 static u8 lbl_80374FA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_80374FA0.inc"
+#include "Gas/lbl_80374FA0.inc"
 };
 
 static u8 lbl_803753A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_803753A0.inc"
+#include "Gas/lbl_803753A0.inc"
 };
 
 static u8 lbl_803757A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_803757A0.inc"
+#include "Gas/lbl_803757A0.inc"
 };
 
 static u8 lbl_80375BA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_80375BA0.inc"
+#include "Gas/lbl_80375BA0.inc"
 };
 
 static u8 lbl_80375FA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_80375FA0.inc"
+#include "Gas/lbl_80375FA0.inc"
 };
 
 static u8 lbl_803763A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "dust/lbl_803763A0.inc"
+#include "Gas/lbl_803763A0.inc"
 };
 
 static u8* lbl_803767A0[7] = {
@@ -230,50 +230,50 @@ static inline unkEnManager1Wrapper getEnList() {
 
 ///
 
-DustBase::DustBase() : mIsPaused(false) {}
+GasBase::GasBase() : mIsPaused(false) {}
 
-void DustBase::init(u16 grainCount, u16 emitterCount) {
-    DustGrain* currentGrain = mDustGrain;
-    DustEmitter* currentEmitter = mDustEmitter;
-    DustGrain* nextGrain = currentGrain + 1;
-    DustEmitter* nextEmitter = currentEmitter + 1;
+void GasBase::init(u16 grainCount, u16 emitterCount) {
+    GasGrain* currentGrain = mGasGrain;
+    GasEmitter* currentEmitter = mGasEmitter;
+    GasGrain* nextGrain = currentGrain + 1;
+    GasEmitter* nextEmitter = currentEmitter + 1;
 
-    mActiveDustEmitter.init();
+    mActiveGasEmitter.init();
 
-    mFreeDustEmitter.mHead = &mFreeDustEmitter.mSentinel;
-    mFreeDustEmitter.mHead->mNext = currentEmitter;
-    currentEmitter->mPrev = mFreeDustEmitter.mHead;
+    mFreeGasEmitter.mHead = &mFreeGasEmitter.mSentinel;
+    mFreeGasEmitter.mHead->mNext = currentEmitter;
+    currentEmitter->mPrev = mFreeGasEmitter.mHead;
     for (u16 i = 0; i < emitterCount; i++) {
         currentEmitter[i].mGrainList.init();
         resetSpawnTimer(&currentEmitter[i]);
     }
 
-    currentEmitter = mDustEmitter;
+    currentEmitter = mGasEmitter;
     for (u8 i = 0; i < emitterCount - 1; i++, currentEmitter++, nextEmitter++) {
         currentEmitter->mNext = nextEmitter;
         nextEmitter->mPrev = currentEmitter;
     }
 
-    currentEmitter->mNext = mFreeDustEmitter.mHead;
-    mFreeDustEmitter.mHead->mPrev = currentEmitter;
+    currentEmitter->mNext = mFreeGasEmitter.mHead;
+    mFreeGasEmitter.mHead->mPrev = currentEmitter;
 
-    mFreeDustGrain.mHead = &mFreeDustGrain.mSentinel;
-    mFreeDustGrain.mHead->mNext = currentGrain;
-    currentGrain->mPrev = mFreeDustGrain.mHead;
+    mFreeGasGrain.mHead = &mFreeGasGrain.mSentinel;
+    mFreeGasGrain.mHead->mNext = currentGrain;
+    currentGrain->mPrev = mFreeGasGrain.mHead;
     for (u16 i = 0; i < grainCount - 1; i++, currentGrain++, nextGrain++) {
         currentGrain->mNext = nextGrain;
         nextGrain->mPrev = currentGrain;
     }
     
-    currentGrain->mNext = mFreeDustGrain.mHead;
-    mFreeDustGrain.mHead->mPrev = currentGrain;
+    currentGrain->mNext = mFreeGasGrain.mHead;
+    mFreeGasGrain.mHead->mPrev = currentGrain;
 }
 
-DustGrain* DustBase::takeFreeGrain() {
-    DustGrain* currentGrain;
-    if ((currentGrain = mFreeDustGrain.mHead->mPrev) != mFreeDustGrain.mHead) {
-        currentGrain->mPrev->mNext = mFreeDustGrain.mHead;
-        mFreeDustGrain.mHead->mPrev = currentGrain->mPrev;
+GasGrain* GasBase::takeFreeGrain() {
+    GasGrain* currentGrain;
+    if ((currentGrain = mFreeGasGrain.mHead->mPrev) != mFreeGasGrain.mHead) {
+        currentGrain->mPrev->mNext = mFreeGasGrain.mHead;
+        mFreeGasGrain.mHead->mPrev = currentGrain->mPrev;
 
         return currentGrain;
     }
@@ -281,7 +281,7 @@ DustGrain* DustBase::takeFreeGrain() {
     return nullptr;
 }
 
-bool DustBase::addGrainToEmitter(DustEmitter* emitter, DustGrain* grain) {
+bool GasBase::addGrainToEmitter(GasEmitter* emitter, GasGrain* grain) {
     if (grain != nullptr) {
         emitter->mGrainList.append(grain);
         return true;
@@ -289,16 +289,16 @@ bool DustBase::addGrainToEmitter(DustEmitter* emitter, DustGrain* grain) {
     return false;
 }
 
-void DustBase::freeGrain(DustGrain* grain) {
-    saGrainList<DustGrain>::unlink(grain);
-    mFreeDustGrain.pushLast(grain);
+void GasBase::freeGrain(GasGrain* grain) {
+    saGrainList<GasGrain>::unlink(grain);
+    mFreeGasGrain.pushLast(grain);
 }
 
-DustEmitter* DustBase::takeFreeEmitter() {
-    DustEmitter* currentEmitter;
-    if ((currentEmitter = mFreeDustEmitter.mHead->mPrev) != mFreeDustEmitter.mHead) {
-        currentEmitter->mPrev->mNext = mFreeDustEmitter.mHead;
-        mFreeDustEmitter.mHead->mPrev = currentEmitter->mPrev;
+GasEmitter* GasBase::takeFreeEmitter() {
+    GasEmitter* currentEmitter;
+    if ((currentEmitter = mFreeGasEmitter.mHead->mPrev) != mFreeGasEmitter.mHead) {
+        currentEmitter->mPrev->mNext = mFreeGasEmitter.mHead;
+        mFreeGasEmitter.mHead->mPrev = currentEmitter->mPrev;
 
         return currentEmitter;
     }
@@ -306,23 +306,23 @@ DustEmitter* DustBase::takeFreeEmitter() {
     return nullptr;
 }
 
-DustEmitter* DustBase::addEmitterToActiveList(DustEmitter* emitter) {
+GasEmitter* GasBase::addEmitterToActiveList(GasEmitter* emitter) {
     if (emitter != nullptr) {
-        emitter->mNext = mActiveDustEmitter.mHead;
-        emitter->mPrev = mActiveDustEmitter.mHead->mPrev;
+        emitter->mNext = mActiveGasEmitter.mHead;
+        emitter->mPrev = mActiveGasEmitter.mHead->mPrev;
         emitter->mPrev->mNext = emitter;
-        mActiveDustEmitter.mHead->mPrev = emitter;
+        mActiveGasEmitter.mHead->mPrev = emitter;
         return emitter;
     }
 
     return nullptr;
 }
 
-void DustBase::freeEmitter(DustEmitter* emitter) {
-    DustGrain* current = emitter->mGrainList.mHead->mNext;
+void GasBase::freeEmitter(GasEmitter* emitter) {
+    GasGrain* current = emitter->mGrainList.mHead->mNext;
     if (current != emitter->mGrainList.mHead) {
         do {
-            DustGrain* next = current->mNext;
+            GasGrain* next = current->mNext;
             freeGrain(current);
             current = next;
         } while (current != emitter->mGrainList.mHead);
@@ -330,46 +330,46 @@ void DustBase::freeEmitter(DustEmitter* emitter) {
 
     emitter->mPrev->mNext = emitter->mNext;
     emitter->mNext->mPrev = emitter->mPrev;
-    emitter->mNext = mFreeDustEmitter.mHead;
-    emitter->mPrev = mFreeDustEmitter.mHead->mPrev;
-    mFreeDustEmitter.mHead->mPrev->mNext = emitter;
-    mFreeDustEmitter.mHead->mPrev = emitter;
+    emitter->mNext = mFreeGasEmitter.mHead;
+    emitter->mPrev = mFreeGasEmitter.mHead->mPrev;
+    mFreeGasEmitter.mHead->mPrev->mNext = emitter;
+    mFreeGasEmitter.mHead->mPrev = emitter;
 }
 
-void DustBase::sortActiveEmitter() {
-    DustEmitter* node = mActiveDustEmitter.mHead->mNext;
-    if (node == mActiveDustEmitter.mHead) return;
+void GasBase::sortActiveEmitter() {
+    GasEmitter* node = mActiveGasEmitter.mHead->mNext;
+    if (node == mActiveGasEmitter.mHead) return;
 
     node = node->mNext;
-    if (node == mActiveDustEmitter.mHead) return;
+    if (node == mActiveGasEmitter.mHead) return;
 
-    DustEmitter* next = node;
-    DustEmitter* current = node;
+    GasEmitter* next = node;
+    GasEmitter* current = node;
 
-    while (current != mActiveDustEmitter.mHead) {
+    while (current != mActiveGasEmitter.mHead) {
         while (current->mPrev->mSpawnPos.z > current->mSpawnPos.z) {
             swapAdjacentEmitter(current->mPrev, current);
-            if (current->mPrev == mActiveDustEmitter.mHead) break;
+            if (current->mPrev == mActiveGasEmitter.mHead) break;
         }
         next = next->mNext;
         current = next;
     }
 }
 
-void DustBase::swapAdjacentEmitter(DustEmitter* a, DustEmitter* b) {
+void GasBase::swapAdjacentEmitter(GasEmitter* a, GasEmitter* b) {
     a->mPrev->mNext = b;
     b->mNext->mPrev = a;
 
-    DustEmitter* aPrev = a->mPrev;
+    GasEmitter* aPrev = a->mPrev;
     a->mNext = b->mNext;
     a->mPrev = b;
     b->mNext = a;
     b->mPrev = aPrev;
 }
 
-bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
-    if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
-        DustGrain* grain = emitter->mGrainList.mHead->mPrev;
+bool GasBase::fn_80127CDC(GasEmitter* emitter, GrainParam* param) {
+    if (addGrainToEmitter(emitter, mFreeGasGrain.popLast()) == true) {
+        GasGrain* grain = emitter->mGrainList.mHead->mPrev;
         CollisionFunc func = emitter->mCollisionFunc;
         (this->*func)(emitter, grain);
 
@@ -403,9 +403,9 @@ bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
     return false;
 }
 
-bool DustBase::spawnGrainFromEmitter(DustEmitter* emitter, GrainParam* param) {
-    if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
-        DustGrain* grain = emitter->mGrainList.mHead->mPrev;
+bool GasBase::spawnGrainFromEmitter(GasEmitter* emitter, GrainParam* param) {
+    if (addGrainToEmitter(emitter, mFreeGasGrain.popLast()) == true) {
+        GasGrain* grain = emitter->mGrainList.mHead->mPrev;
         grain->mPos = emitter->mSpawnPos;
 
         Vec vec = {0.0f, 0.0f, 0.0f};
@@ -433,20 +433,20 @@ bool DustBase::spawnGrainFromEmitter(DustEmitter* emitter, GrainParam* param) {
     return false;
 }
 
-void DustBase::fn_801282D8(DustEmitter* emitter) {
-    DustGrain* grain = emitter->mGrainList.mHead->mNext;
+void GasBase::fn_801282D8(GasEmitter* emitter) {
+    GasGrain* grain = emitter->mGrainList.mHead->mNext;
     if (grain != emitter->mGrainList.mHead) {
         GrainParam* param = &emitter->mParam;
         PlayerStatus* status = fn_800AD39C(0);
         if (status->_A8 != nullptr && emitter->mType < 9) {
-            emitter->mConeForceFunc = &DustBase::fn_8012989C;
+            emitter->mConeForceFunc = &GasBase::fn_8012989C;
         } else {
-            emitter->mConeForceFunc = &DustBase::fn_80129BC0;
+            emitter->mConeForceFunc = &GasBase::fn_80129BC0;
         }
 
         emitter->_24 = param->_0C * _3DC._10;
         do {
-            DustGrain* next = grain->mNext;
+            GasGrain* next = grain->mNext;
             if ((this->*emitter->mConeForceFunc)(grain, emitter, _450->mOrigin, _450->mConeDir, _450->mConeStrength, _450->mConeLength, _450->mConeCosThreshold) == TRUE) {
                 grain = next;
             } else if ((this->*emitter->mGrainUpdateFunc)(emitter, grain) == TRUE) {
@@ -459,7 +459,7 @@ void DustBase::fn_801282D8(DustEmitter* emitter) {
 }
 
 // Sort of update because of the lifetime ?
-BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
+BOOL GasBase::fn_80128424(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mState == 0) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
@@ -495,7 +495,7 @@ BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
     return FALSE;
 }
 
-BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
+BOOL GasBase::fn_8012867C(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mState == 0) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
@@ -536,7 +536,7 @@ BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
     return FALSE;
 }
 
-BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
+BOOL GasBase::fn_801288F4(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mState == 0) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
@@ -567,7 +567,7 @@ BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
     return FALSE;
 }
 
-BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
+BOOL GasBase::fn_80128AD8(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mState == 0) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
@@ -608,7 +608,7 @@ BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
     return FALSE;
 }
 
-BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
+BOOL GasBase::fn_80128D58(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mState == 0) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
@@ -656,7 +656,7 @@ BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
 
 // https://decomp.me/scratch/6LHdN
 // seems to be a collision stuff
-void DustBase::fn_80128FCC(DustGrain* grain) {
+void GasBase::fn_80128FCC(GasGrain* grain) {
     if (grain->mScale > 0.1f) {
         Unk80128fcc_1 unk;
         fn_800BCEF8(&unk, 1);
@@ -691,7 +691,7 @@ void DustBase::fn_80128FCC(DustGrain* grain) {
 }
 
 // https://decomp.me/scratch/ouLDT - float registers swap 
-void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain) {
+void GasBase::keepGrainPosInEmitterRange(GasEmitter* emitter, GasGrain* grain) {
     f32 grainPos = grain->mPos.x;
     f32 radius = 45.0f * grain->mScale;
     f32 minPos = emitter->mMinPos.x;
@@ -727,12 +727,12 @@ void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain
     }
 }
 
-bool DustBase::fn_80129228(Character* player, s32 type) {
+bool GasBase::fn_80129228(Character* player, s32 type) {
     if (type >= 0xA) {
         s32 result = fn_800AC2B4(player);
 
-        DustEmitter* head = mActiveDustEmitter.mHead;
-        DustEmitter* next = head->mNext;
+        GasEmitter* head = mActiveGasEmitter.mHead;
+        GasEmitter* next = head->mNext;
         Vec* pos = player->mPosition;
 
         if (next != head) {
@@ -751,8 +751,8 @@ bool DustBase::fn_80129228(Character* player, s32 type) {
     return false;
 }
 
-bool DustBase::fn_801292D8(s32 unk, Vec* vec, DustEmitter* emitter) {
-    DustGrain* next = emitter->mGrainList.mHead->mNext;
+bool GasBase::fn_801292D8(s32 unk, Vec* vec, GasEmitter* emitter) {
+    GasGrain* next = emitter->mGrainList.mHead->mNext;
     if (next != emitter->mGrainList.mHead) {
         do {
             if (next->mLifeTime > 10) {
@@ -771,7 +771,7 @@ bool DustBase::fn_801292D8(s32 unk, Vec* vec, DustEmitter* emitter) {
 }
 
 // Vertical collision circle stuff (projection on XZ and testing <= which is a radius) 
-void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
+void GasBase::fn_80129374(GrainParam* param, GasGrain* grain) {
     Vec diff;
     PSVECSubtract(&grain->mPos, _450->mPos, &diff);
     diff.y = 0;
@@ -787,7 +787,7 @@ void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
     }
 }
 
-void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
+void GasBase::fn_801294D0(GrainParam* param, GasGrain* grain) {
     Vec diff;
     PSVECSubtract(&grain->mPos, _450->mPos, &diff);
     diff.y = 0;
@@ -803,7 +803,7 @@ void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
     }
 }
 
-void DustBase::fn_8012962C(DustEmitter* emitter, DustGrain* grain) {
+void GasBase::fn_8012962C(GasEmitter* emitter, GasGrain* grain) {
     Vec vec = {0.0f, 0.0f, 0.0f};
     vec.x = emitter->mParam._34.x;
     vec.y = emitter->mParam._34.y;
@@ -813,7 +813,7 @@ void DustBase::fn_8012962C(DustEmitter* emitter, DustGrain* grain) {
     grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
 }
 
-void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
+void GasBase::fn_80129770(GasEmitter* emitter, GasGrain* grain) {
     Vec vec = {0.0f, 0.0f, 0.0f};
     vec.x = emitter->mParam._34.x;
     vec.y = emitter->mParam._34.y;
@@ -823,12 +823,12 @@ void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
     grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
 }
 
-void DustBase::fn_80129880(DustEmitter* emitter, DustGrain* grain) {
+void GasBase::fn_80129880(GasEmitter* emitter, GasGrain* grain) {
     grain->mPos = emitter->mSpawnPos;
 }
 
 // Probably particles when sucked by the poltergust because there is a cone stuff
-BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 strength, f32 f2, f32 f3) {
+BOOL GasBase::fn_8012989C(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* vec2, f32 strength, f32 f2, f32 f3) {
     if (grain->mLifeTime < emitter->mForceLifeThreshold) {
         Vec lVec1;
         Vec lVec2;
@@ -872,7 +872,7 @@ BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
     return FALSE;
 }
 
-BOOL DustBase::fn_80129A98(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1, f32 f2, f32 f3) {
+BOOL GasBase::fn_80129A98(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1, f32 f2, f32 f3) {
     GrainParam* param = &emitter->mParam;
     Vec lvec1;
     PSVECSubtract(&grain->mPos, vec1, &lvec1);
@@ -896,7 +896,7 @@ BOOL DustBase::fn_80129A98(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Ve
     return FALSE;
 }
 
-BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f32, f32, f32) {
+BOOL GasBase::fn_80129BC0(GasGrain* grain, GasEmitter* emitter, Vec*, Vec*, f32, f32, f32) {
     if (grain->mState == 1) {
         grain->mState = 0;
         grain->mAccel = gZeroVec;
@@ -914,7 +914,7 @@ BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f
 }
 
 // https://decomp.me/scratch/mphss
-BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+BOOL GasBase::fn_80129C50(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
     GrainParam* param = &emitter->mParam;
     if (dist <= 200.0f && grain->mScale > 0.36f) {
         grain->_3C = 0.9f * grain->_3C;
@@ -942,7 +942,7 @@ BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
 }
 
 // https://decomp.me/scratch/66W1h
-BOOL DustBase::fn_80129E24(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+BOOL GasBase::fn_80129E24(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
     GrainParam* param = &emitter->mParam;
     if (dist <= 200.0f && grain->mScale > param->mMinScale) {
         grain->_3C = 0.9f * grain->_3C;
@@ -985,7 +985,7 @@ BOOL DustBase::fn_80129E24(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
     return FALSE;
 }
 
-BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+BOOL GasBase::fn_8012A0DC(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
     GrainParam* param = &emitter->mParam;
     if (dist <= 200.0f && grain->mScale > param->mMinScale) {
         grain->_3C = 0.9f * grain->_3C;
@@ -1029,7 +1029,7 @@ BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Ve
 }
 
 // prob when the poltergust blows stuff
-void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
+void GasBase::fn_8012A384(GrainParam* param, GasGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
     if (dist <= 200.0f && grain->mScale > 0.36f) {
         grain->_3C = 0.9f * grain->_3C;
     } else {
@@ -1057,9 +1057,9 @@ void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*,
     grain->mAngle += grain->mAngularVel * (2.0f + strength);
 }
 
-void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
-    mDustEmitter = (DustEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(DustEmitter), 32), 32);
-    mDustGrain = (DustGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(DustGrain), 32), 32);
+void GasBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
+    mGasEmitter = (GasEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(GasEmitter), 32), 32);
+    mGasGrain = (GasGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(GasGrain), 32), 32);
     init(grainCount, emitterCount);
     MTXTrans(_3DC.mTextureCenterToOriginMtx, -0.5f, -0.5f, 0.0f);
     MTXTrans(_3DC.mTextureOriginToCenterMtx, 0.5f, 0.5f, 0.0f);
@@ -1067,11 +1067,11 @@ void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
     _454 = fn_8014587C();
 }
 
-void DustBase::fn_8012A658() {
+void GasBase::fn_8012A658() {
     if (!mIsPaused) {
         _3DC.fn_8012C210(_450);
-        DustEmitter* emitter = mActiveDustEmitter.mHead->mNext;
-        if (emitter != mActiveDustEmitter.mHead) {
+        GasEmitter* emitter = mActiveGasEmitter.mHead->mNext;
+        if (emitter != mActiveGasEmitter.mHead) {
             do {
                 EmitterUpdateFunc ptmf = emitter->mEmitterUpdateFunc;
                 (this->*ptmf)(emitter);
@@ -1081,7 +1081,7 @@ void DustBase::fn_8012A658() {
                 
                 if (emitter->mIsStopped) {
                     if (!fn_8012A7DC(emitter)) {
-                        DustEmitter* next = emitter->mNext;
+                        GasEmitter* next = emitter->mNext;
                         freeEmitter(emitter);
                         emitter = next;
                     } else {
@@ -1090,13 +1090,13 @@ void DustBase::fn_8012A658() {
                 } else {
                     emitter = emitter->mNext;
                 }
-            } while (emitter != mActiveDustEmitter.mHead);
+            } while (emitter != mActiveGasEmitter.mHead);
         }
     }
 }
 
 
-bool DustBase::fn_8012A7DC(DustEmitter* emitter) {
+bool GasBase::fn_8012A7DC(GasEmitter* emitter) {
     if (emitter->mGrainList.mHead->mNext != emitter->mGrainList.mHead) {
         return true;
     }
@@ -1106,7 +1106,7 @@ bool DustBase::fn_8012A7DC(DustEmitter* emitter) {
 
 // i tried to match this without JGeometry::TVec3f but it's impossible or i don't understand. So, it seems it's TVec3f here
 // https://decomp.me/scratch/49IJ1
-JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3) {
+JGeometry::TVec3f GasBase::fn_8012A7FC(GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3) {
     Vec diff;
     JGeometry::TVec3f lVec1;
     PSVECSubtract(&grain->mPos, vec2, &diff);
@@ -1121,7 +1121,7 @@ JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, 
     return lVec1;
 }
 
-void DustBase::emitType0(DustEmitter* emitter) {
+void GasBase::emitType0(GasEmitter* emitter) {
     emitter->mParam = sGrainParamTable[emitter->mType];
     emitter->_038 = 0;
     if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
@@ -1170,7 +1170,7 @@ void DustBase::emitType0(DustEmitter* emitter) {
     }
 }
 
-void DustBase::emitDefault(DustEmitter* emitter) {
+void GasBase::emitDefault(GasEmitter* emitter) {
     if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == 5) {
         emitter->_038 = 1;
         GrainParam* param = &emitter->mParam;
@@ -1191,7 +1191,7 @@ void DustBase::emitDefault(DustEmitter* emitter) {
     }
 }
 
-void DustBase::emitIce(DustEmitter* emitter) {
+void GasBase::emitIce(GasEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1209,7 +1209,7 @@ void DustBase::emitIce(DustEmitter* emitter) {
     }
 }
 
-void DustBase::emitFire(DustEmitter* emitter) {
+void GasBase::emitFire(GasEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1227,13 +1227,13 @@ void DustBase::emitFire(DustEmitter* emitter) {
     }
 }
 
-void DustBase::emitType12and13(DustEmitter* emitter) {
+void GasBase::emitType12and13(GasEmitter* emitter) {
     if (emitter->mEmitRate != 0.0f) {
         spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->mEmitRate);
     }
 }
 
-void DustBase::emitType9(DustEmitter* emitter) {
+void GasBase::emitType9(GasEmitter* emitter) {
     PlayerStatus* status = fn_800AD39C(0);
     if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
         return;
@@ -1247,20 +1247,20 @@ void DustBase::emitType9(DustEmitter* emitter) {
     }
 }
 
-void DustBase::fn_8012AFA4(DustEmitter* emitter) {
+void GasBase::fn_8012AFA4(GasEmitter* emitter) {
     if (emitter->mEmitRate > 0.0f) {
         spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->mEmitRate);
     }
 }
 
-void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
+void GasBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
     PlayerInteractionInfo info;
     info._D4 = int2;
     info._D8 = float1;
     sendPlayerInteraction(playerID, INTERACTION_UNK_GAS_EFFECT_2E, &info);
 }
 
-void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
+void GasBase::spawnEmitterGrainsWithVel(GasEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
     GrainParam* param = &emitter->mParam;
     if (_450->mCanEmit == 0) {
         emitter->mIsActive = false;
@@ -1283,7 +1283,7 @@ void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* sta
     }
 }
 
-void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
+void GasBase::spawnEmitterGrains(GasEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
     if (_450->mCanEmit == 0) {
         emitter->mIsActive = false;
         return;
@@ -1302,7 +1302,7 @@ void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f3
     }
 }
 
-void DustBase::clampMinY(DustEmitter* emitter, DustGrain* grain) {
+void GasBase::clampMinY(GasEmitter* emitter, GasGrain* grain) {
     if (grain->mPos.y <= emitter->mMinPos.y) {
         grain->mPos.y = emitter->mMinPos.y;
         grain->mVel.y = 0.0f;
@@ -1310,16 +1310,16 @@ void DustBase::clampMinY(DustEmitter* emitter, DustGrain* grain) {
     }
 }
 
-void DustBase::free() {
-    freeMem(mDustEmitter);
-    freeMem(mDustGrain);
+void GasBase::free() {
+    freeMem(mGasEmitter);
+    freeMem(mGasGrain);
 }
 
-void DustBase::resetSpawnTimer(DustEmitter* emitter) {
+void GasBase::resetSpawnTimer(GasEmitter* emitter) {
     emitter->mSpawnTimer = 0;
 }
 
-void DustBase::setupRender() {
+void GasBase::setupRender() {
     GXTexObj textObjs[7];
 
     GXSetDstAlpha(GX_FALSE, 0xFF);
@@ -1351,7 +1351,7 @@ void DustBase::setupRender() {
     GXSetDither(GX_TRUE);
 }
 
-void DustBase::setRenderState(DustEmitter* emitter) {
+void GasBase::setRenderState(GasEmitter* emitter) {
     GXTexMapID map = lbl_803767BC[0];
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
     switch (emitter->mType) {
@@ -1403,11 +1403,11 @@ void DustBase::setRenderState(DustEmitter* emitter) {
 }
 
 // Register swap: https://decomp.me/scratch/OsmtH
-void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
+void GasBase::renderEmitter(Mtx matrix, GasEmitter* emitter) {
     GXSetCurrentMtx(GX_PNMTX0);
     setRenderState(emitter);
     GrainParam* param = &emitter->mParam;
-    DustGrain* grain = emitter->mGrainList.mHead->mNext;
+    GasGrain* grain = emitter->mGrainList.mHead->mNext;
     if (grain != emitter->mGrainList.mHead) {
         do {
             Mtx trans;
@@ -1452,7 +1452,7 @@ void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
 
 // https://decomp.me/scratch/zFMOx
 // checking collision ?
-void DustBase::fn_8012B918() {
+void GasBase::fn_8012B918() {
     unkEnManager1Wrapper list = getEnList();
     unkEnManager1Wrapper* pList = &list;
     unkEnManager1* current = pList->mBegin;
@@ -1485,7 +1485,7 @@ void DustBase::fn_8012B918() {
     }
 }
 
-void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
+void GasBase::initEmitter(Vec* pos, Vec* baseDir, GasEmitter* emitter) {
     emitter->_30 = fn_80017ADC(*(JGeometry::TVec3f*)pos, -1);
     fn_80017EC0(emitter->_30, &emitter->mMinPos, &emitter->mMaxPos);
     emitter->mEmitRate = 0.0f;
@@ -1494,63 +1494,63 @@ void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
 
 
     if (emitter->mType >= 9 && emitter->mType <= 12) {
-        emitter->mCollisionFunc = &DustBase::fn_80129880;
-        emitter->mGrainUpdateFunc = &DustBase::fn_80128D58;
+        emitter->mCollisionFunc = &GasBase::fn_80129880;
+        emitter->mGrainUpdateFunc = &GasBase::fn_80128D58;
     } else {
-        emitter->mCollisionFunc = &DustBase::fn_80129880;
+        emitter->mCollisionFunc = &GasBase::fn_80129880;
         if (emitter->mParam.mFlags & 1) {
-            emitter->mCollisionFunc = &DustBase::fn_8012962C;
+            emitter->mCollisionFunc = &GasBase::fn_8012962C;
         } else if (emitter->mParam.mFlags & 0x10) {
-            emitter->mCollisionFunc = &DustBase::fn_80129770;
+            emitter->mCollisionFunc = &GasBase::fn_80129770;
         }
 
         if (emitter->mParam.mFlags & 4) {
-            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+            emitter->mGrainUpdateFunc = &GasBase::fn_80128424;
         } else if (emitter->mParam.mFlags & 2) {
-            emitter->mGrainUpdateFunc = &DustBase::fn_801288F4;
+            emitter->mGrainUpdateFunc = &GasBase::fn_801288F4;
         } else if (emitter->mParam.mFlags & 8) {
-            emitter->mGrainUpdateFunc = &DustBase::fn_8012867C;
+            emitter->mGrainUpdateFunc = &GasBase::fn_8012867C;
         } else if (emitter->mParam.mFlags & 0x20) {
-            emitter->mGrainUpdateFunc = &DustBase::fn_80128AD8;
+            emitter->mGrainUpdateFunc = &GasBase::fn_80128AD8;
         } else {
-            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+            emitter->mGrainUpdateFunc = &GasBase::fn_80128424;
         }
     }
 
     if (emitter->mType == 2 || emitter->mType == 8) {
-        emitter->mConeAffectFunc = &DustBase::fn_8012A0DC;
+        emitter->mConeAffectFunc = &GasBase::fn_8012A0DC;
     } else {
-        emitter->mConeAffectFunc = &DustBase::fn_80129E24;
+        emitter->mConeAffectFunc = &GasBase::fn_80129E24;
     }
 
-    emitter->mEmitterUpdateFunc = &DustBase::emitDefault;
+    emitter->mEmitterUpdateFunc = &GasBase::emitDefault;
     switch (emitter->mType) {
     case 0:
-        emitter->mEmitterUpdateFunc = &DustBase::emitType0;
+        emitter->mEmitterUpdateFunc = &GasBase::emitType0;
         break;
     case 9:
-        emitter->mEmitterUpdateFunc = &DustBase::emitType9;
+        emitter->mEmitterUpdateFunc = &GasBase::emitType9;
         break;
     case 10:
-        emitter->mEmitterUpdateFunc = &DustBase::emitIce;
+        emitter->mEmitterUpdateFunc = &GasBase::emitIce;
         break;
     case 11:
-        emitter->mEmitterUpdateFunc = &DustBase::emitFire;
+        emitter->mEmitterUpdateFunc = &GasBase::emitFire;
         break;
     case 12:
-        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
+        emitter->mEmitterUpdateFunc = &GasBase::emitType12and13;
         break;
     case 13:
-        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
+        emitter->mEmitterUpdateFunc = &GasBase::emitType12and13;
         break;
     case 14:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
     case 15:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
     case 16:
-        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
     }
 
@@ -1558,7 +1558,7 @@ void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
     emitter->mBaseDir = *baseDir;
 }
 
-void DustBase::capGrainSpeed(DustGrain* grain) {
+void GasBase::capGrainSpeed(GasGrain* grain) {
     if (VECMag(&grain->mVel) > sMaxGrainSpeed) {
         Vec tmp;
         PSVECNormalize(&grain->mVel, &tmp);
@@ -1566,11 +1566,11 @@ void DustBase::capGrainSpeed(DustGrain* grain) {
     }
 }
 
-void DustBase::calcForceThreshold(DustEmitter* emitter) {
+void GasBase::calcForceThreshold(GasEmitter* emitter) {
     emitter->mForceLifeThreshold = emitter->mParam.mLifeTime - emitter->mParam.mForceDelay;
 }
 
-// For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
+// For GasEmitter->_ptmf1B0 used in fn_8012E350 which is in GaslvlMgr
 f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
     f32 x = b * a;
     return c + x;
@@ -1634,8 +1634,8 @@ void Unk3DC::fn_8012C210(Unk450* _450) {
     _450->_44 = _450->_28 * _0C;
 }
 
-inline DustEmitter* DustBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
-    DustEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
+inline GasEmitter* GasBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
+    GasEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
     if (grain != nullptr) {
         grain->mType = type;
         grain->mParam = sGrainParamTable[grain->mType];
@@ -1645,12 +1645,12 @@ inline DustEmitter* DustBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
     return grain;
 }
 
-void initDustSystem() {
+void initGasSystem() {
     fn_80148144();
     lbl_803767FC._00 = 2;
     lbl_803767FC._08 = &lbl_803767E4;
     lbl_803767FC._04 = 0;
-    sDust.fn_8012A598(1500, 15);
+    sGas.fn_8012A598(1500, 15);
 
     Vec pos9 = {1327.0f, 0.0f, -358.0f};
     pos9.y = -550.0f + sEmitterType9OffsetY;
@@ -1661,21 +1661,21 @@ void initDustSystem() {
     Vec pos8c = {2847.0f, -363.0f, -6151.0f};
     Vec pos8d = {2847.0f, -363.0f, -5781.0f};
 
-    sDust.createEmitter(0, &gZeroVec, &gZeroVec);
-    sDust.createEmitter(10, &gZeroVec, &gZeroVec);
-    sDust.createEmitter(9, &pos9, &vel9);
-    sDust.createEmitter(11, &gZeroVec, &gZeroVec);
-    sDust.createEmitter(2, &pos9, &vel9);
-    sDust.createEmitter(8, &pos8a, &up);
-    sDust.createEmitter(8, &pos8b, &up);
-    sDust.createEmitter(8, &pos8c, &up);
-    sDust.createEmitter(8, &pos8d, &up);
+    sGas.createEmitter(0, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(10, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(9, &pos9, &vel9);
+    sGas.createEmitter(11, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(2, &pos9, &vel9);
+    sGas.createEmitter(8, &pos8a, &up);
+    sGas.createEmitter(8, &pos8b, &up);
+    sGas.createEmitter(8, &pos8c, &up);
+    sGas.createEmitter(8, &pos8d, &up);
 }
 
 inline void inline_8012cafc() {
     Character* actor = fn_80069130((fn_800AD39C(0))->mActorId);
     for (s32 type = 14; type <= 16; type++) {
-        if (sDust.fn_80129228(actor, type)) {
+        if (sGas.fn_80129228(actor, type)) {
             PlayerInteractionInfo info;
             sendPlayerInteraction(0, INTERACTION_UNK_GAS_EFFECT_30, &info);
             break;
@@ -1692,20 +1692,20 @@ void fn_8012CA98() {
         fn_8016EF10(&lbl_803DAB2C);
     }
 
-    sDust.fn_8012B918();
+    sGas.fn_8012B918();
     inline_8012cafc();
-    sDust.fn_8012A658();
+    sGas.fn_8012A658();
 }
 
 void fn_8012CB74() {
-    DustEmitter* next;
+    GasEmitter* next;
     MtxPtr mtx = gCamera._18C;
-    DustEmitter*& head = sDust.mActiveDustEmitter.mHead;
+    GasEmitter*& head = sGas.mActiveGasEmitter.mHead;
     if ((next = head->mNext) != head) {
-        sDust.setupRender();
+        sGas.setupRender();
         do {
             if (next->mIsActive == true) {
-                sDust.renderEmitter(mtx, next);
+                sGas.renderEmitter(mtx, next);
             }
             next = next->mNext;
         } while (next != head);
@@ -1715,21 +1715,21 @@ void fn_8012CB74() {
 }
 
 void fn_8012CC24() {
-    sDust.free();
+    sGas.free();
 }
 
 bool fn_8012CC60(Character* actor, s32 type) {
-    return sDust.fn_80129228(actor, type);
+    return sGas.fn_80129228(actor, type);
 }
 
 inline bool inline_8012CD0C(s32 unk, Vec* vec2, s32 type) {
     if (type > 2) {
-        DustEmitter* head = sDust.mActiveDustEmitter.mHead;
-        DustEmitter* next = head->mNext;
+        GasEmitter* head = sGas.mActiveGasEmitter.mHead;
+        GasEmitter* next = head->mNext;
         if (next != head) {
             do {
                 if (next->mType == type) {
-                    if (sDust.fn_801292D8(unk, vec2, next)) {
+                    if (sGas.fn_801292D8(unk, vec2, next)) {
                         return true;
                     }
                     return false;
@@ -1746,81 +1746,81 @@ bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
     return inline_8012CD0C(unk, vec2, type);
 }
 
-DustEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
+GasEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
     u8 min = minU8(count, sMaxSpawnCount);
-    DustEmitter* emitter = sDust.addEmitterToActiveList(sDust.takeFreeEmitter());
+    GasEmitter* emitter = sGas.addEmitterToActiveList(sGas.takeFreeEmitter());
     if (emitter != nullptr) {
-        emitter->mType = DustBase::UNK_1;
+        emitter->mType = GasBase::UNK_1;
         emitter->mParam = sGrainParamTable[emitter->mType];
-        sDust.calcForceThreshold(emitter);
+        sGas.calcForceThreshold(emitter);
         if (min) {
             emitter->mParam.mSpawnCount = min;
         }
-        sDust.initEmitter(pos, baseDir, emitter);
+        sGas.initEmitter(pos, baseDir, emitter);
     }
 
     return emitter;
 }
 
-void destroyEmitter(DustEmitter* emitter) {
+void destroyEmitter(GasEmitter* emitter) {
     stopEmitter(emitter, true);
 }
 
-void setEmitterCount(DustEmitter* emitter, u8 count) {
+void setEmitterCount(GasEmitter* emitter, u8 count) {
     emitter->mParam.mSpawnCount = minU8(count, sMaxSpawnCount);
 }
 
-DustEmitter* fn_8012CF10(s32 type) {
+GasEmitter* fn_8012CF10(s32 type) {
     if (type - 14 <= 2) {
-        return sDust.createEmitter(type, &gZeroVec, &gZeroVec);
+        return sGas.createEmitter(type, &gZeroVec, &gZeroVec);
     }
 
     return nullptr;
 }
 
-DustEmitter* fn_8012D024(Vec* pos) {
+GasEmitter* fn_8012D024(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sDust.createEmitter(DustBase::UNK_6, pos, vel);
+    return sGas.createEmitter(GasBase::UNK_6, pos, vel);
 }
 
-DustEmitter* fn_8012D144(Vec* pos) {
+GasEmitter* fn_8012D144(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sDust.createEmitter(DustBase::UNK_7, pos, vel);
+    return sGas.createEmitter(GasBase::UNK_7, pos, vel);
 }
 
-DustEmitter* fn_8012D264(Vec* pos) {
+GasEmitter* fn_8012D264(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sDust.createEmitter(DustBase::UNK_3, pos, vel);
+    return sGas.createEmitter(GasBase::UNK_3, pos, vel);
 }
 
-DustEmitter* fn_8012D384(Vec* pos) {
+GasEmitter* fn_8012D384(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sDust.createEmitter(DustBase::UNK_4, pos, vel);
+    return sGas.createEmitter(GasBase::UNK_4, pos, vel);
 }
 
-DustEmitter* fn_8012D4A4() {
-    return sDust.createEmitter(DustBase::UNK_12, &gZeroVec, &gZeroVec);
+GasEmitter* fn_8012D4A4() {
+    return sGas.createEmitter(GasBase::UNK_12, &gZeroVec, &gZeroVec);
 }
 
-DustEmitter* fn_8012D5A4() {
-    return sDust.createEmitter(DustBase::UNK_13, &gZeroVec, &gZeroVec);
+GasEmitter* fn_8012D5A4() {
+    return sGas.createEmitter(GasBase::UNK_13, &gZeroVec, &gZeroVec);
 }
 
-DustEmitter* fn_8012D6A4(Vec* pos) {
+GasEmitter* fn_8012D6A4(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sDust.createEmitter(DustBase::UNK_5, pos, vel);
+    return sGas.createEmitter(GasBase::UNK_5, pos, vel);
 }
 
-void stopEmitter(DustEmitter* emitter, bool unk) {
+void stopEmitter(GasEmitter* emitter, bool unk) {
     if (emitter == nullptr) return;
 
     if (unk) {
-        sDust.freeEmitter(emitter);
+        sGas.freeEmitter(emitter);
         return;
     }
 
@@ -1830,17 +1830,17 @@ void stopEmitter(DustEmitter* emitter, bool unk) {
     }
 }
 
-u8 getDefaultStopCount(DustEmitter* emitter) {
+u8 getDefaultStopCount(GasEmitter* emitter) {
     return emitter->mDefaultSpawnCount;
 }
 
-void setEmitterSpawnCount(DustEmitter* emitter, u8 count) {
+void setEmitterSpawnCount(GasEmitter* emitter, u8 count) {
     if (!emitter->mIsStopped) {
         emitter->mParam.mSpawnCount = minU8(count, emitter->mDefaultSpawnCount);
     }
 }
 
-void setEmitterParams(DustEmitter* emitter, Vec* pos, Vec* dir, f32 emitRate) {
+void setEmitterParams(GasEmitter* emitter, Vec* pos, Vec* dir, f32 emitRate) {
     emitter->mSpawnPos = *pos;
     emitter->mBaseDir = *dir;
     emitter->mEmitRate = emitRate;
