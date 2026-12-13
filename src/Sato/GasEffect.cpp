@@ -1,4 +1,4 @@
-#include "Sato/DustBase.hpp"
+#include "Sato/GasEffect.hpp"
 #include <JSystem/JGeometry/JGVec3.hpp>
 #include "Koga/800E9568.hpp"
 #include "Koga/CharacterEventObserver.hpp"

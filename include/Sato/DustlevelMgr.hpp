@@ -4,11 +4,11 @@
 #include <dolphin/mtx.h>
 
 #include "Koga/Message.hpp"
-#include "Sato/DustBase.hpp"
+#include "Sato/GasEffect.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 
-class Dust : public DustBase {
+class Dust : public GasBase {
 public:
     Dust() {
         _458 = false;

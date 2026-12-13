@@ -1,5 +1,5 @@
-#ifndef Gas_BASE_HPP
-#define Gas_BASE_HPP
+#ifndef GAS_BASE_HPP
+#define GAS_BASE_HPP
 
 #include "Sato/saGrainControl.hpp"
 #include "Unsorted/Player.hpp"

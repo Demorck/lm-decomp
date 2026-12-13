@@ -1,6 +1,6 @@
 #include "Sato/DustlevelMgr.hpp"
 #include "Koga/GameModeUtil.hpp"
-#include "Sato/DustBase.hpp"
+#include "Sato/GasEffect.hpp"
 #include "Sato/saGrainControl.hpp"
 #include <dolphin/mtx.h>
 
@@ -10,10 +10,10 @@ void Dust::fn_8012fc50() {
     if (_458 != 0) return;
     fn_8012E350();
 
-    DustEmitter* current = mActiveDustEmitter.mHead->mNext;
-    if (current != mActiveDustEmitter.mHead) {
+    GasEmitter* current = mActiveGasEmitter.mHead->mNext;
+    if (current != mActiveGasEmitter.mHead) {
         do {
-            DustEmitter* next = current->mNext;
+            GasEmitter* next = current->mNext;
             if ((*fn_8001CEAC(current->_30, 0) & 1) == 0) {
                 current->mIsActive = 0;
             }
@@ -23,7 +23,7 @@ void Dust::fn_8012fc50() {
             } else {
                 current = next;
             }
-        } while (current != mActiveDustEmitter.mHead);
+        } while (current != mActiveGasEmitter.mHead);
     }
 
     sortActiveEmitter();
