@@ -14,18 +14,18 @@
 #include "Unsorted/PlayerStatus.hpp"
 #include "Unsorted/804D8BF0.hpp"
 #include "Unsorted/character.hpp"
-#include "dolphin/gx/GXCull.h"
-#include "dolphin/gx/GXDispList.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/gx/GXGeometry.h"
-#include "dolphin/gx/GXLighting.h"
-#include "dolphin/gx/GXPixel.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXTev.h"
-#include "dolphin/gx/GXTexture.h"
-#include "dolphin/gx/GXTransform.h"
-#include "dolphin/mtx.h"
-#include "dolphin/types.h"
+#include <dolphin/gx/GXCull.h>
+#include <dolphin/gx/GXDispList.h>
+#include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXLighting.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/gx/GXTev.h>
+#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXTransform.h>
+#include <dolphin/mtx.h>
+#include <dolphin/types.h>
 #include "macros.h"
 #include "types.h"
 
@@ -92,32 +92,33 @@ static const Vec lbl_8020CBA8 = {0.0f, 1.0f, 0.0f};
 static const Vec lbl_8020CBB4 = {0.0f, 1.0f, 0.0f};
 static Vec lbl_80374B78 = {0.0f, -1.0f, 0.0f};
 
+// TODO: Region static_data
 static u8 lbl_80374BA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_80374BA0.inc"
+#include "gas/lbl_80374BA0.inc"
 };
 
 static u8 lbl_80374FA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_80374FA0.inc"
+#include "gas/lbl_80374FA0.inc"
 };
 
 static u8 lbl_803753A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_803753A0.inc"
+#include "gas/lbl_803753A0.inc"
 };
 
 static u8 lbl_803757A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_803757A0.inc"
+#include "gas/lbl_803757A0.inc"
 };
 
 static u8 lbl_80375BA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_80375BA0.inc"
+#include "gas/lbl_80375BA0.inc"
 };
 
 static u8 lbl_80375FA0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_80375FA0.inc"
+#include "gas/lbl_80375FA0.inc"
 };
 
 static u8 lbl_803763A0[0x400] ATTRIBUTE_ALIGN(32) = {
-#include "Gas/lbl_803763A0.inc"
+#include "gas/lbl_803763A0.inc"
 };
 
 static u8* lbl_803767A0[7] = {
@@ -1197,7 +1198,7 @@ void GasBase::emitIce(GasEmitter* emitter) {
         return;
     }
 
-    Vec diff = *_450->get1C();
+    Vec diff = *_450->getOrigin();
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(10) && status->_94 == 4) {

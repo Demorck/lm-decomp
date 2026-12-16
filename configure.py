@@ -757,7 +757,7 @@ config.libs = [
         Object(NonMatching, "Sato/SaEnDust.cpp"),
         Object(NonMatching, "Sato/SaEnCandle.cpp"),
         Object(NonMatching, "Sato/SaEnKoopaTelesa.cpp"),
-        Object(NonMatching, "Sato/GasEffect.cpp", extra_cflags=["-fp_contract off"]),
+        Object(NonMatching, "Sato/GasEffect.cpp"),
         Object(NonMatching, "Sato/SaEnDancer2.cpp"),
         Object(NonMatching, "Sato/DustlevelMgr.cpp"),
         Object(NonMatching, "Sato/SaEnGenUtility.cpp"),

@@ -35,7 +35,7 @@ struct Unk450 {
     /* 0x5B */ u8 _5B;
     /* 0x5C */ u8 _5C;
 
-    Vec* get1C() { return mOrigin; }
+    Vec* getOrigin() { return mOrigin; }
     void initFromPlayerStatus(f32);
     void initFrom804D8BF0(f32);
 };
