@@ -211,7 +211,7 @@ public:
     BOOL fn_80128D58(GasEmitter*, GasGrain*);
     void fn_80128FCC(GasGrain*);    
     void keepGrainPosInEmitterRange(GasEmitter*, GasGrain*);
-    bool fn_80129228(Character*, s32);
+    bool fn_80129228(Character*, GAS_TYPE);
     bool fn_801292D8(s32, Vec*, GasEmitter*);
     void fn_80129374(GrainParam*, GasGrain*);
     void fn_801294D0(GrainParam*, GasGrain*);

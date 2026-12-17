@@ -433,7 +433,7 @@ void GasBase::fn_801282D8(GasEmitter* emitter) {
     if (grain != emitter->mGrainList.mHead) {
         GrainParam* param = &emitter->mParam;
         PlayerStatus* status = fn_800AD39C(0);
-        if (status->_A8 != nullptr && emitter->mType < 9) {
+        if (status->_A8 != nullptr && emitter->mType < GAS_TYPE_UNK_9) {
             emitter->mConeForceFunc = &GasBase::fn_8012989C;
         } else {
             emitter->mConeForceFunc = &GasBase::fn_80129BC0;
@@ -723,7 +723,7 @@ void GasBase::keepGrainPosInEmitterRange(GasEmitter* emitter, GasGrain* grain) {
     }
 }
 
-bool GasBase::fn_80129228(Character* player, s32 type) {
+bool GasBase::fn_80129228(Character* player, GAS_TYPE type) {
     if (type >= 0xA) {
         s32 result = fn_800AC2B4(player);
 
@@ -836,10 +836,10 @@ BOOL GasBase::fn_8012989C(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* 
         if (dist <= 30.0f) {
             PlayerInteractionInfo infos;
             switch (emitter->mType) {
-                case 0x11:
+                case GAS_TYPE_UNK_11:
                     infos._60 = 0;
                     break;
-                case 1:
+                case GAS_TYPE_UNK_1:
                     infos._60 = 1;
                     break;
             }
@@ -899,9 +899,9 @@ BOOL GasBase::fn_80129BC0(GasGrain* grain, GasEmitter* emitter, Vec*, Vec*, f32,
     }
 
     if (grain->_40 == 1) {
-        if (emitter->mType == 0x11) {
+        if (emitter->mType == GAS_TYPE_UNK_11) {
             grain->mLifeTime = minS16(grain->mLifeTime, 200);
-        } else if (emitter->mType == 1) {
+        } else if (emitter->mType == GAS_TYPE_UNK_1) {
             s16 lifeTime = grain->mLifeTime;  
             grain->mLifeTime = minS16(lifeTime, emitter->mParam.mFadeOut);
         }
@@ -1168,7 +1168,7 @@ void GasBase::emitType0(GasEmitter* emitter) {
 }
 
 void GasBase::emitDefault(GasEmitter* emitter) {
-    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == 5) {
+    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == GAS_TYPE_UNK_5) {
         emitter->_038 = 1;
         GrainParam* param = &emitter->mParam;
         if ((*fn_8001CEAC(emitter->_30, 0) & 1) == 0) {
@@ -1352,42 +1352,42 @@ void GasBase::setRenderState(GasEmitter* emitter) {
     GXTexMapID map = lbl_803767BC[0];
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
     switch (emitter->mType) {
-    case 9:
+    case GAS_TYPE_UNK_9:
         map = lbl_803767BC[3];
         break;
-    case 10:
+    case GAS_TYPE_UNK_10:
         map = lbl_803767BC[2];
         break;
-    case 11:
+    case GAS_TYPE_UNK_11:
         map = lbl_803767BC[1];
         break;
-    case 6:
+    case GAS_TYPE_UNK_6:
         map = lbl_803767BC[6];
         break;
-    case 7:
+    case GAS_TYPE_UNK_7:
         map = lbl_803767BC[6];
         break;
-    case 8:
+    case GAS_TYPE_UNK_8:
         map = lbl_803767BC[6];
         break;
-    case 16:
+    case GAS_TYPE_UNK_16:
         map = lbl_803767BC[4];
         break;
-    case 15:
+    case GAS_TYPE_UNK_15:
         map = lbl_803767BC[5];
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         break;
-    case 14:
+    case GAS_TYPE_UNK_14:
         map = lbl_803767BC[1];
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         break;
-    case 12:
+    case GAS_TYPE_UNK_12:
         map = lbl_803767BC[1];
         break;
-    case 13:
+    case GAS_TYPE_UNK_13:
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         break;
-    case 5:
+    case GAS_TYPE_UNK_5:
         map = lbl_803767BC[0];
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         break;
@@ -1461,7 +1461,7 @@ void GasBase::applyElementToEnemy() {
         Character* enemy = current->getCharacter();
         if (fn_8001CE1C(enemy->_B4 >> 24, 0) != 0 || fn_8001CE1C(enemy->_B4 >> 24, 1) != 0) {
             for (s32 i = 10; i < 17; i++) {
-                if (fn_80129228((Player*)enemy, i)) {
+                if (fn_80129228((Player*)enemy, (GAS_TYPE)i)) {
                     GasEvent event;
                     s32 type = i;
                     switch (type) {
@@ -1490,7 +1490,7 @@ void GasBase::initEmitter(Vec* pos, Vec* baseDir, GasEmitter* emitter) {
     emitter->mDefaultSpawnCount = emitter->mParam.mSpawnCount;
 
 
-    if (emitter->mType >= 9 && emitter->mType <= 12) {
+    if (emitter->mType >= GAS_TYPE_UNK_9 && emitter->mType <= GAS_TYPE_UNK_12) {
         emitter->mCollisionFunc = &GasBase::fn_80129880;
         emitter->mGrainUpdateFunc = &GasBase::fn_80128D58;
     } else {
@@ -1514,7 +1514,7 @@ void GasBase::initEmitter(Vec* pos, Vec* baseDir, GasEmitter* emitter) {
         }
     }
 
-    if (emitter->mType == 2 || emitter->mType == 8) {
+    if (emitter->mType == GAS_TYPE_UNK_2 || emitter->mType == GAS_TYPE_UNK_8) {
         emitter->mConeAffectFunc = &GasBase::fn_8012A0DC;
     } else {
         emitter->mConeAffectFunc = &GasBase::suckGrain;
@@ -1522,31 +1522,31 @@ void GasBase::initEmitter(Vec* pos, Vec* baseDir, GasEmitter* emitter) {
 
     emitter->mEmitterUpdateFunc = &GasBase::emitDefault;
     switch (emitter->mType) {
-    case 0:
+    case LUIGI_BREATH:
         emitter->mEmitterUpdateFunc = &GasBase::emitType0;
         break;
-    case 9:
+    case GAS_TYPE_UNK_9:
         emitter->mEmitterUpdateFunc = &GasBase::emitType9;
         break;
-    case 10:
+    case GAS_TYPE_UNK_10:
         emitter->mEmitterUpdateFunc = &GasBase::emitIce;
         break;
-    case 11:
+    case GAS_TYPE_UNK_11:
         emitter->mEmitterUpdateFunc = &GasBase::emitFire;
         break;
-    case 12:
+    case GAS_TYPE_UNK_12:
         emitter->mEmitterUpdateFunc = &GasBase::emitType12and13;
         break;
-    case 13:
+    case GAS_TYPE_UNK_13:
         emitter->mEmitterUpdateFunc = &GasBase::emitType12and13;
         break;
-    case 14:
+    case GAS_TYPE_UNK_14:
         emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
-    case 15:
+    case GAS_TYPE_UNK_15:
         emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
-    case 16:
+    case GAS_TYPE_UNK_16:
         emitter->mEmitterUpdateFunc = &GasBase::fn_8012AFA4;
         break;
     }
@@ -1661,7 +1661,7 @@ void initGasSystem() {
 inline void inline_8012cafc() {
     Character* actor = fn_80069130((fn_800AD39C(0))->mActorId);
     for (s32 type = 14; type <= 16; type++) {
-        if (sGas.fn_80129228(actor, type)) {
+        if (sGas.fn_80129228(actor, (GAS_TYPE) type)) {
             PlayerInteractionInfo info;
             sendPlayerInteraction(0, INTERACTION_UNK_GAS_EFFECT_30, &info);
             break;
@@ -1704,12 +1704,12 @@ void fn_8012CC24() {
     sGas.free();
 }
 
-bool fn_8012CC60(Character* actor, s32 type) {
+bool fn_8012CC60(Character* actor, GAS_TYPE type) {
     return sGas.fn_80129228(actor, type);
 }
 
-inline bool inline_8012CD0C(s32 unk, Vec* vec2, s32 type) {
-    if (type > 2) {
+inline bool inline_8012CD0C(s32 unk, Vec* vec2, GAS_TYPE type) {
+    if (type > GAS_TYPE_UNK_2) {
         GasEmitter* head = sGas.mActiveGasEmitter.mHead;
         GasEmitter* next = head->mNext;
         if (next != head) {
@@ -1728,7 +1728,7 @@ inline bool inline_8012CD0C(s32 unk, Vec* vec2, s32 type) {
     return false;
 }
 
-bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
+bool fn_8012CD0C(s32 unk, Vec* vec2, GAS_TYPE type) {
     return inline_8012CD0C(unk, vec2, type);
 }
 
