@@ -1,4 +1,4 @@
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "types.h"
 
 struct Unk_804D8BF0_inside {

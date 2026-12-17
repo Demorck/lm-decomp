@@ -1,10 +1,10 @@
 #ifndef PLAYER_STATUS_HPP
 #define PLAYER_STATUS_HPP
 
-#include "Sato/EnThought.hpp"
-#include "Unsorted/MoveObj.hpp"
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
+
+#include "Sato/EnThought.hpp"
 
 class MoveObj;
 

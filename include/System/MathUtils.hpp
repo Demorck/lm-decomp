@@ -1,7 +1,7 @@
 #ifndef MATH_UTILS_H_
 #define MATH_UTILS_H_
 
-#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "macros.h"
 #include <types.h>
 

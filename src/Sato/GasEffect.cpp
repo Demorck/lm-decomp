@@ -13,7 +13,7 @@
 #include "Unsorted/PlayerInteraction.hpp"
 #include "Unsorted/PlayerStatus.hpp"
 #include "Unsorted/804D8BF0.hpp"
-#include "Unsorted/character.hpp"
+#include "Unsorted/Character.hpp"
 #include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXDispList.h>
 #include <dolphin/gx/GXEnum.h>
@@ -212,24 +212,18 @@ static Unk_8012A904 sUnkTable[3] = {
     {3.0f, 2.0f, 1.7f, 6, 20, 8},
 };
 
-// Prob inlined in 800E9568 but maybe with more parameters ?
-static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
-    current = current != nullptr ? current : list->mBegin;
-    while (current != list->mEnd)
-    {
-        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
-        current++;
-    }
-    return current;
-}
-
-static inline unkEnManager1Wrapper getEnList() {
-    unkEnManager1Wrapper tmp;
-    fn_800E98E0(&tmp);
-    return tmp;
-}
-
 ///
+
+inline GasEmitter* GasBase::createEmitter(GAS_TYPE type, Vec* pos, Vec* vel) {
+    GasEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
+    if (grain != nullptr) {
+        grain->mType = type;
+        grain->mParam = sGrainParamTable[grain->mType];
+        calcForceThreshold(grain);
+        initEmitter(pos, vel, grain);
+    }
+    return grain;
+}
 
 GasBase::GasBase() : mIsPaused(false) {}
 
@@ -397,7 +391,7 @@ bool GasBase::fn_80127CDC(GasEmitter* emitter, GrainParam* param) {
         } else {
             grain->_34 = -1.0f;
         }
-        grain->mState = 0;
+        grain->mState = GAS_INACTIVE;
         
         return true;
     }
@@ -426,7 +420,7 @@ bool GasBase::spawnGrainFromEmitter(GasEmitter* emitter, GrainParam* param) {
         grain->_34 = param->mCurrentScale;
         grain->_3C = param->mCurrentMinScale;
         grain->_44 = 0;
-        grain->mState = 0;
+        grain->mState = GAS_INACTIVE;
         
         return true;
     }
@@ -461,7 +455,7 @@ void GasBase::fn_801282D8(GasEmitter* emitter) {
 
 // Sort of update because of the lifetime ?
 BOOL GasBase::fn_80128424(GasEmitter* emitter, GasGrain* grain) {
-    if (grain->mState == 0) {
+    if (grain->mState == GAS_INACTIVE) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
             grain->_3C += param->_18; 
@@ -470,7 +464,7 @@ BOOL GasBase::fn_80128424(GasEmitter* emitter, GasGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
         grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -497,7 +491,7 @@ BOOL GasBase::fn_80128424(GasEmitter* emitter, GasGrain* grain) {
 }
 
 BOOL GasBase::fn_8012867C(GasEmitter* emitter, GasGrain* grain) {
-    if (grain->mState == 0) {
+    if (grain->mState == GAS_INACTIVE) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
             grain->_3C += param->_18; 
@@ -506,7 +500,7 @@ BOOL GasBase::fn_8012867C(GasEmitter* emitter, GasGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
         grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -531,14 +525,14 @@ BOOL GasBase::fn_8012867C(GasEmitter* emitter, GasGrain* grain) {
             freeGrain(grain);
             return TRUE;
         }
+        
+        fn_80128FCC(grain);
     }
-
-    fn_80128FCC(grain);
     return FALSE;
 }
 
 BOOL GasBase::fn_801288F4(GasEmitter* emitter, GasGrain* grain) {
-    if (grain->mState == 0) {
+    if (grain->mState == GAS_INACTIVE) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
             grain->_3C += param->_18; 
@@ -547,7 +541,7 @@ BOOL GasBase::fn_801288F4(GasEmitter* emitter, GasGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
         grain->mAngle += grain->mAngularVel;
         grain->_30 += 2.0f;
         grain->_30 = minF(grain->_30, param->mRadius);
@@ -569,7 +563,7 @@ BOOL GasBase::fn_801288F4(GasEmitter* emitter, GasGrain* grain) {
 }
 
 BOOL GasBase::fn_80128AD8(GasEmitter* emitter, GasGrain* grain) {
-    if (grain->mState == 0) {
+    if (grain->mState == GAS_INACTIVE) {
         GrainParam* param = &emitter->mParam;
         if (grain->_3C <= param->_0C && !grain->_40) {
             grain->_3C += param->_18; 
@@ -578,7 +572,7 @@ BOOL GasBase::fn_80128AD8(GasEmitter* emitter, GasGrain* grain) {
         }
 
         grain->mSinAngle += param->_48;
-        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
         grain->mAngle += grain->mAngularVel;
         grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
         grain->mAccel.y -= param->mGravity;
@@ -603,23 +597,24 @@ BOOL GasBase::fn_80128AD8(GasEmitter* emitter, GasGrain* grain) {
             freeGrain(grain);
             return TRUE;
         }
+
+        keepGrainPosInEmitterRange(emitter, grain);
     }
 
-    keepGrainPosInEmitterRange(emitter, grain);
     return FALSE;
 }
 
 BOOL GasBase::fn_80128D58(GasEmitter* emitter, GasGrain* grain) {
-    if (grain->mState == 0) {
+    if (grain->mState == GAS_INACTIVE) {
         GrainParam* param = &emitter->mParam;
-        if (grain->_3C <= param->_0C && !grain->_40) {
+        if (grain->_3C <= grain->_34 && !grain->_40) {
             grain->_3C += param->_18; 
         } else {
             grain->_44 = 2;
         }
 
         grain->mSinAngle += param->_48;
-        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
         grain->mAngle += grain->mAngularVel;
         if (param->_72 < 3 && grain->_30 >= 0) {
             grain->_30 -= 1.0f;
@@ -851,20 +846,20 @@ BOOL GasBase::fn_8012989C(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* 
             infos._64 = emitter->_038;
             sendPlayerInteraction(0, INTERACTION_UNK_GAS_EFFECT_13, &infos);
             freeGrain(grain);
-            return FALSE;
+            return TRUE;
         } 
 
         if (dist <= f2) {
             PSVECScale(&lVec2, &lVec3, -1.0f);
             if (PSVECDotProduct(&lVec2, vec2) > f3) {
-                grain->mState = 1;
+                grain->mState = GAS_ACTIVE;
                 grain->_40 = true;
                 return (this->*emitter->mConeAffectFunc)(emitter, grain, &lVec3, vec1, vec2, dist, strength);
             }
         }
 
-        if (grain->mState == 1) {
-            grain->mState = 0;
+        if (grain->mState == GAS_ACTIVE) {
+            grain->mState = GAS_INACTIVE;
             grain->mAccel = gZeroVec;
         }
         return FALSE;
@@ -882,15 +877,15 @@ BOOL GasBase::fn_80129A98(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* 
         Vec lvec2;
         PSVECNormalize(&lvec1, &lvec2);
         if (PSVECDotProduct(&lvec2, vec2) > f3 || mag < 50.0f) {
-            grain->mState = 1;
+            grain->mState = GAS_ACTIVE;
             grain->_40 = true;
-            fn_8012A384(param, grain, &lvec2, vec1, vec2, mag, f1);
+            blowGrain(param, grain, &lvec2, vec1, vec2, mag, f1);
             return FALSE;
         }
     }
 
-    if (grain->mState == 1) {
-        grain->mState = 0;
+    if (grain->mState == GAS_ACTIVE) {
+        grain->mState = GAS_INACTIVE;
         grain->mAccel = gZeroVec;
     }
 
@@ -898,8 +893,8 @@ BOOL GasBase::fn_80129A98(GasGrain* grain, GasEmitter* emitter, Vec* vec1, Vec* 
 }
 
 BOOL GasBase::fn_80129BC0(GasGrain* grain, GasEmitter* emitter, Vec*, Vec*, f32, f32, f32) {
-    if (grain->mState == 1) {
-        grain->mState = 0;
+    if (grain->mState == GAS_ACTIVE) {
+        grain->mState = GAS_INACTIVE;
         grain->mAccel = gZeroVec;
     }
 
@@ -907,7 +902,8 @@ BOOL GasBase::fn_80129BC0(GasGrain* grain, GasEmitter* emitter, Vec*, Vec*, f32,
         if (emitter->mType == 0x11) {
             grain->mLifeTime = minS16(grain->mLifeTime, 200);
         } else if (emitter->mType == 1) {
-            grain->mLifeTime = minS16(emitter->mParam.mFadeOut, grain->mLifeTime);
+            s16 lifeTime = grain->mLifeTime;  
+            grain->mLifeTime = minS16(lifeTime, emitter->mParam.mFadeOut);
         }
     }
 
@@ -943,7 +939,7 @@ BOOL GasBase::fn_80129C50(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* 
 }
 
 // https://decomp.me/scratch/66W1h
-BOOL GasBase::fn_80129E24(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+BOOL GasBase::suckGrain(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
     GrainParam* param = &emitter->mParam;
     if (dist <= 200.0f && grain->mScale > param->mMinScale) {
         grain->_3C = 0.9f * grain->_3C;
@@ -1030,7 +1026,7 @@ BOOL GasBase::fn_8012A0DC(GasEmitter* emitter, GasGrain* grain, Vec* vec1, Vec* 
 }
 
 // prob when the poltergust blows stuff
-void GasBase::fn_8012A384(GrainParam* param, GasGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
+void GasBase::blowGrain(GrainParam* param, GasGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
     if (dist <= 200.0f && grain->mScale > 0.36f) {
         grain->_3C = 0.9f * grain->_3C;
     } else {
@@ -1058,9 +1054,9 @@ void GasBase::fn_8012A384(GrainParam* param, GasGrain* grain, Vec* vec1, Vec*, V
     grain->mAngle += grain->mAngularVel * (2.0f + strength);
 }
 
-void GasBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
-    mGasEmitter = (GasEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(GasEmitter), 32), 32);
-    mGasGrain = (GasGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(GasGrain), 32), 32);
+void GasBase::create(u16 grainCount, u16 emitterCount) {
+    mGasEmitter = reinterpret_cast<GasEmitter*>(allocMem( ALIGN_NEXT(emitterCount * sizeof(GasEmitter), 32), 32));
+    mGasGrain = reinterpret_cast<GasGrain*>(allocMem(ALIGN_NEXT(grainCount * sizeof(GasGrain), 32), 32));
     init(grainCount, emitterCount);
     MTXTrans(_3DC.mTextureCenterToOriginMtx, -0.5f, -0.5f, 0.0f);
     MTXTrans(_3DC.mTextureOriginToCenterMtx, 0.5f, 0.5f, 0.0f);
@@ -1081,7 +1077,7 @@ void GasBase::fn_8012A658() {
                 }
                 
                 if (emitter->mIsStopped) {
-                    if (!fn_8012A7DC(emitter)) {
+                    if (!hasGrains(emitter)) {
                         GasEmitter* next = emitter->mNext;
                         freeEmitter(emitter);
                         emitter = next;
@@ -1097,7 +1093,7 @@ void GasBase::fn_8012A658() {
 }
 
 
-bool GasBase::fn_8012A7DC(GasEmitter* emitter) {
+bool GasBase::hasGrains(GasEmitter* emitter) {
     if (emitter->mGrainList.mHead->mNext != emitter->mGrainList.mHead) {
         return true;
     }
@@ -1198,13 +1194,13 @@ void GasBase::emitIce(GasEmitter* emitter) {
         return;
     }
 
-    Vec diff = *_450->getOrigin();
+    Vec diff = *_450->mOrigin;
     Vec vel = *status->getVel();
     PSVECSubtract(&diff, &vel, &diff);
     if (fn_801482D4(10) && status->_94 == 4) {
         spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
         if (status->_44->_2C) {
-            fn_8012AFDC(0, 2,  status->_44->_2C);
+            fn_8012AFDC(0, GAS_ELEMENT_ICE,  status->_44->_2C);
         }
         fn_8012D91C(0, _450->mOrigin, false, status->_44->_2C);
     }
@@ -1222,7 +1218,7 @@ void GasBase::emitFire(GasEmitter* emitter) {
     if (fn_801482D4(11) && status->_94 == 2) {
         spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
         if (status->_44->_2C) {
-            fn_8012AFDC(0, 0, status->_44->_2C);
+            fn_8012AFDC(0, GAS_ELEMENT_FIRE, status->_44->_2C);
         }
         fn_8012D91C(1, _450->mOrigin, false, status->_44->_2C);
     }
@@ -1254,11 +1250,11 @@ void GasBase::fn_8012AFA4(GasEmitter* emitter) {
     }
 }
 
-void GasBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
+void GasBase::fn_8012AFDC(s32 playerID, GAS_ELEMENT element, f32 float1) {
     PlayerInteractionInfo info;
-    info._D4 = int2;
+    info._D4 = element;
     info._D8 = float1;
-    sendPlayerInteraction(playerID, INTERACTION_UNK_GAS_EFFECT_2E, &info);
+    sendPlayerInteraction(playerID, INTERACTION_ELEMENT_GAS_SPRAY, &info);
 }
 
 void GasBase::spawnEmitterGrainsWithVel(GasEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
@@ -1422,7 +1418,7 @@ void GasBase::renderEmitter(Mtx matrix, GasEmitter* emitter) {
             } else if (grain->mLifeTime > param->mFadeOut) {
                 color.a = 255.0f * param->mAlpha;
             } else {
-                color.a = 255.0f * (param->mAlpha * grain->mLifeTime / param->mFadeIn);
+                color.a = 255.0f * (param->mAlpha * grain->mLifeTime / param->mFadeOut);
             }
 
             GXSetTevColor(GX_TEVREG0, color);
@@ -1453,7 +1449,7 @@ void GasBase::renderEmitter(Mtx matrix, GasEmitter* emitter) {
 
 // https://decomp.me/scratch/zFMOx
 // checking collision ?
-void GasBase::fn_8012B918() {
+void GasBase::applyElementToEnemy() {
     unkEnManager1Wrapper list = getEnList();
     unkEnManager1Wrapper* pList = &list;
     unkEnManager1* current = pList->mBegin;
@@ -1521,7 +1517,7 @@ void GasBase::initEmitter(Vec* pos, Vec* baseDir, GasEmitter* emitter) {
     if (emitter->mType == 2 || emitter->mType == 8) {
         emitter->mConeAffectFunc = &GasBase::fn_8012A0DC;
     } else {
-        emitter->mConeAffectFunc = &GasBase::fn_80129E24;
+        emitter->mConeAffectFunc = &GasBase::suckGrain;
     }
 
     emitter->mEmitterUpdateFunc = &GasBase::emitDefault;
@@ -1635,23 +1631,12 @@ void Unk3DC::fn_8012C210(Unk450* _450) {
     _450->_44 = _450->_28 * _0C;
 }
 
-inline GasEmitter* GasBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
-    GasEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
-    if (grain != nullptr) {
-        grain->mType = type;
-        grain->mParam = sGrainParamTable[grain->mType];
-        calcForceThreshold(grain);
-        initEmitter(pos, vel, grain);
-    }
-    return grain;
-}
-
 void initGasSystem() {
     fn_80148144();
     lbl_803767FC._00 = 2;
     lbl_803767FC._08 = &lbl_803767E4;
     lbl_803767FC._04 = 0;
-    sGas.fn_8012A598(1500, 15);
+    sGas.create(1500, 15);
 
     Vec pos9 = {1327.0f, 0.0f, -358.0f};
     pos9.y = -550.0f + sEmitterType9OffsetY;
@@ -1662,15 +1647,15 @@ void initGasSystem() {
     Vec pos8c = {2847.0f, -363.0f, -6151.0f};
     Vec pos8d = {2847.0f, -363.0f, -5781.0f};
 
-    sGas.createEmitter(0, &gZeroVec, &gZeroVec);
-    sGas.createEmitter(10, &gZeroVec, &gZeroVec);
-    sGas.createEmitter(9, &pos9, &vel9);
-    sGas.createEmitter(11, &gZeroVec, &gZeroVec);
-    sGas.createEmitter(2, &pos9, &vel9);
-    sGas.createEmitter(8, &pos8a, &up);
-    sGas.createEmitter(8, &pos8b, &up);
-    sGas.createEmitter(8, &pos8c, &up);
-    sGas.createEmitter(8, &pos8d, &up);
+    sGas.createEmitter(LUIGI_BREATH, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(GAS_TYPE_UNK_10, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(GAS_TYPE_UNK_9, &pos9, &vel9);
+    sGas.createEmitter(GAS_TYPE_UNK_11, &gZeroVec, &gZeroVec);
+    sGas.createEmitter(GAS_TYPE_UNK_2, &pos9, &vel9);
+    sGas.createEmitter(GAS_TYPE_UNK_8, &pos8a, &up);
+    sGas.createEmitter(GAS_TYPE_UNK_8, &pos8b, &up);
+    sGas.createEmitter(GAS_TYPE_UNK_8, &pos8c, &up);
+    sGas.createEmitter(GAS_TYPE_UNK_8, &pos8d, &up);
 }
 
 inline void inline_8012cafc() {
@@ -1693,7 +1678,7 @@ void fn_8012CA98() {
         fn_8016EF10(&lbl_803DAB2C);
     }
 
-    sGas.fn_8012B918();
+    sGas.applyElementToEnemy();
     inline_8012cafc();
     sGas.fn_8012A658();
 }
@@ -1747,11 +1732,11 @@ bool fn_8012CD0C(s32 unk, Vec* vec2, s32 type) {
     return inline_8012CD0C(unk, vec2, type);
 }
 
-GasEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
+inline GasEmitter* inline_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
     u8 min = minU8(count, sMaxSpawnCount);
     GasEmitter* emitter = sGas.addEmitterToActiveList(sGas.takeFreeEmitter());
     if (emitter != nullptr) {
-        emitter->mType = GasBase::UNK_1;
+        emitter->mType = GAS_TYPE_UNK_1;
         emitter->mParam = sGrainParamTable[emitter->mType];
         sGas.calcForceThreshold(emitter);
         if (min) {
@@ -1763,6 +1748,10 @@ GasEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
     return emitter;
 }
 
+GasEmitter* fn_8012CDA0(Vec* pos, Vec* baseDir, u8 count) {
+    return inline_8012CDA0(pos, baseDir, count);
+}
+
 void destroyEmitter(GasEmitter* emitter) {
     stopEmitter(emitter, true);
 }
@@ -1771,7 +1760,7 @@ void setEmitterCount(GasEmitter* emitter, u8 count) {
     emitter->mParam.mSpawnCount = minU8(count, sMaxSpawnCount);
 }
 
-GasEmitter* fn_8012CF10(s32 type) {
+GasEmitter* fn_8012CF10(GAS_TYPE type) {
     if (type - 14 <= 2) {
         return sGas.createEmitter(type, &gZeroVec, &gZeroVec);
     }
@@ -1782,39 +1771,44 @@ GasEmitter* fn_8012CF10(s32 type) {
 GasEmitter* fn_8012D024(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sGas.createEmitter(GasBase::UNK_6, pos, vel);
+    GasEmitter* emitter = sGas.createEmitter(GAS_TYPE_UNK_6, pos, vel);
+return emitter;
 }
 
 GasEmitter* fn_8012D144(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sGas.createEmitter(GasBase::UNK_7, pos, vel);
+    GasEmitter* emitter = sGas.createEmitter(GAS_TYPE_UNK_7, pos, vel);
+    return emitter; 
 }
 
 GasEmitter* fn_8012D264(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sGas.createEmitter(GasBase::UNK_3, pos, vel);
+    GasEmitter* emitter = sGas.createEmitter(GAS_TYPE_UNK_3, pos, vel);
+    return emitter; 
 }
 
 GasEmitter* fn_8012D384(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sGas.createEmitter(GasBase::UNK_4, pos, vel);
+    GasEmitter* emitter = sGas.createEmitter(GAS_TYPE_UNK_4, pos, vel);
+    return emitter; 
 }
 
 GasEmitter* fn_8012D4A4() {
-    return sGas.createEmitter(GasBase::UNK_12, &gZeroVec, &gZeroVec);
+    return sGas.createEmitter(GAS_TYPE_UNK_12, &gZeroVec, &gZeroVec);
 }
 
 GasEmitter* fn_8012D5A4() {
-    return sGas.createEmitter(GasBase::UNK_13, &gZeroVec, &gZeroVec);
+    return sGas.createEmitter(GAS_TYPE_UNK_13, &gZeroVec, &gZeroVec);
 }
 
 GasEmitter* fn_8012D6A4(Vec* pos) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec* vel = &up;
-    return sGas.createEmitter(GasBase::UNK_5, pos, vel);
+    GasEmitter* emitter = sGas.createEmitter(GAS_TYPE_UNK_5, pos, vel);
+    return emitter; 
 }
 
 void stopEmitter(GasEmitter* emitter, bool unk) {
@@ -1831,7 +1825,7 @@ void stopEmitter(GasEmitter* emitter, bool unk) {
     }
 }
 
-u8 getDefaultStopCount(GasEmitter* emitter) {
+u8 getDefaultSpawnCount(GasEmitter* emitter) {
     return emitter->mDefaultSpawnCount;
 }
 
@@ -1848,10 +1842,17 @@ void setEmitterParams(GasEmitter* emitter, Vec* pos, Vec* dir, f32 emitRate) {
 }
 
 void fn_8012D91C(u32 type, Vec* pos, bool unk, f32 emitRate) {
-    if (emitRate != 0.0f) {
-        GXColor color;
-        u16 range = emitRate * lbl_804D5954;
-        u16 radius = maxU16((u16)(80.0f) * emitRate, 1);
+    if (emitRate) {
+        GXColor color;  
+        u16 radius;  
+        u16 range = emitRate * lbl_804D5954;  
+        u16 tmp = 80.0f * emitRate;  
+        if (tmp < 1) {  
+            radius = 1;  
+        } else {  
+            radius = tmp;  
+        }
+
         switch (type) {
             case 1:
                 color = sFireColor;
@@ -1867,13 +1868,14 @@ void fn_8012D91C(u32 type, Vec* pos, bool unk, f32 emitRate) {
         if (unk) {
             range = range * lbl_804D5958;
             radius = radius * lbl_804D5958;
-            u8 r = fn_8012DB68((s32)(color.r * lbl_804D5958), 0xFF);
-            u8 g = fn_8012DB68((s32)(color.g * lbl_804D5958), 0xFF);
-            u8 b = fn_8012DB68((s32)(color.b * lbl_804D5958), 0xFF);
+            s32 r = fn_8012DB68((s32)(color.r * lbl_804D5958), 0xFF);
+            s32 g = fn_8012DB68((s32)(color.g * lbl_804D5958), 0xFF);
+            s32 b = fn_8012DB68((s32)(color.b * lbl_804D5958), 0xFF);
             color.r = fn_8012DB68(r, 0xFF);
             color.g = fn_8012DB68(g, 0xFF);
             color.b = fn_8012DB68(b, 0xFF);
         }
+        
         fn_80016C98(1, pos, color, range, radius);
     }
 }

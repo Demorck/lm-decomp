@@ -2,7 +2,6 @@
 #define SA_GRAIN_CONTROL
 
 #include "types.h"
-#include <dolphin/types.h>
 
 template <typename T>
 struct saGrainList {

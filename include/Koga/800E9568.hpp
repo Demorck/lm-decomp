@@ -79,5 +79,20 @@ bool fn_800EA0E0(unkEnManager1*);
 void fn_800EA134();
 void fn_800EA174();
 
+static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
+    current = current != nullptr ? current : list->mBegin;
+    while (current != list->mEnd)
+    {
+        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        current++;
+    }
+    return current;
+}
+
+static inline unkEnManager1Wrapper getEnList() {
+    unkEnManager1Wrapper tmp;
+    fn_800E98E0(&tmp);
+    return tmp;
+}
 
 #endif

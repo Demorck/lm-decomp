@@ -1,13 +1,44 @@
-#ifndef GAS_BASE_HPP
-#define GAS_BASE_HPP
+#ifndef GAS_EFFECT_HPP
+#define GAS_EFFECT_HPP
 
 #include "Sato/saGrainControl.hpp"
-#include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerStatus.hpp"
-#include "Unsorted/character.hpp"
+#include "Unsorted/Character.hpp"
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
+
+enum GAS_TYPE {
+    LUIGI_BREATH,
+    GAS_TYPE_UNK_1,
+    GAS_TYPE_UNK_2,
+    GAS_TYPE_UNK_3,
+    GAS_TYPE_UNK_4,
+    GAS_TYPE_UNK_5,
+    GAS_TYPE_UNK_6,
+    GAS_TYPE_UNK_7,
+    GAS_TYPE_UNK_8,
+    GAS_TYPE_UNK_9,
+    GAS_TYPE_UNK_10,
+    GAS_TYPE_UNK_11,
+    GAS_TYPE_UNK_12,
+    GAS_TYPE_UNK_13,
+    GAS_TYPE_UNK_14,
+    GAS_TYPE_UNK_15,
+    GAS_TYPE_UNK_16,
+    GAS_TYPE_MAX
+};
+
+enum GAS_STATE {
+    GAS_INACTIVE,
+    GAS_ACTIVE
+};
+
+enum GAS_ELEMENT {
+    GAS_ELEMENT_FIRE,
+    GAS_ELEMENT_UNK,
+    GAS_ELEMENT_ICE
+};
 
 // Poltergust stuff ?
 struct Unk450 {
@@ -54,7 +85,7 @@ struct GasGrain {
     /* 0x3C */ f32 _3C;
     /* 0x40 */ bool _40;
     /* 0x44 */ s32 _44;
-    /* 0x48 */ s32 mState;
+    /* 0x48 */ GAS_STATE mState;
     /* 0x4C */ GasGrain* mNext;
     /* 0x50 */ GasGrain* mPrev;
 };
@@ -151,33 +182,13 @@ struct GasEmitter {
     /* 0x188 */ Vec mMinPos;
     /* 0x194 */ Vec mMaxPos;
     /* 0x1A0 */ Vec mSpawnPos;
-    /* 0x1AC */ s32 mType;
+    /* 0x1AC */ GAS_TYPE mType;
     /* 0x1B0 */ GasPTMFPlaceholder2 _ptmf1B0;
     /* 0x1B4 */ u8 mDefaultSpawnCount;
 };
 
 class GasBase {
 public: 
-    enum GAS_TYPE {
-        LUIGI_BREATH,
-        UNK_1,
-        UNK_2,
-        UNK_3,
-        UNK_4,
-        UNK_5,
-        UNK_6,
-        UNK_7,
-        UNK_8,
-        UNK_9,
-        UNK_10,
-        UNK_11,
-        UNK_12,
-        UNK_13,
-        UNK_14,
-        UNK_15,
-        UNK_16,
-    };
-
     GasBase();
     // no dtor ?
 
@@ -216,13 +227,13 @@ public:
     BOOL fn_80129BC0(GasGrain*, GasEmitter*, Vec*, Vec*, f32, f32, f32);
 
     BOOL fn_80129C50(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
-    BOOL fn_80129E24(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
+    BOOL suckGrain(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
     BOOL fn_8012A0DC(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
 
-    void fn_8012A384(GrainParam*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
-    void fn_8012A598(u16, u16);
+    void blowGrain(GrainParam*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
+    void create(u16, u16);
     void fn_8012A658();
-    bool fn_8012A7DC(GasEmitter*);
+    bool hasGrains(GasEmitter*);
     JGeometry::TVec3f fn_8012A7FC(GasGrain*, Vec*, Vec*, Vec*);
 
     // ptmf 170
@@ -234,9 +245,7 @@ public:
     void emitType12and13(GasEmitter*);
     void fn_8012AFA4(GasEmitter*);
 
-    void fn_8012AFDC(s32, s32, f32);
-
-    void fn_8012AFDC(s32, s32);
+    void fn_8012AFDC(s32, GAS_ELEMENT, f32);
 
     void spawnEmitterGrainsWithVel(GasEmitter*, PlayerStatus*, Vec*, Vec*, f32);
 
@@ -247,14 +256,14 @@ public:
     void setupRender();
     void setRenderState(GasEmitter*);
     void renderEmitter(Mtx, GasEmitter*);
-    void fn_8012B918();
+    void applyElementToEnemy();
     
     void initEmitter(Vec*, Vec*, GasEmitter*);
     void capGrainSpeed(GasGrain*);
     void calcForceThreshold(GasEmitter*);
     bool fn_8012F9C8(GasEmitter*);
 
-    GasEmitter* createEmitter(s32, Vec*, Vec*);
+    GasEmitter* createEmitter(GAS_TYPE, Vec*, Vec*);
 
     /* 0x000 */ GasEmitter* mGasEmitter;
     /* 0x004 */ GasGrain* mGasGrain;
