@@ -49,3 +49,8 @@ extract:
       binary: gas/lbl_803763A0.bin
       header: gas/lbl_803763A0.inc
       header_type: raw
+
+    - symbol: lbl_80377900
+      binary: dust/lbl_80377900.bin
+      header: dust/lbl_80377900.inc
+      header_type: raw

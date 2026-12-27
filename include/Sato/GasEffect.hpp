@@ -153,7 +153,7 @@ typedef BOOL (GasBase::*GrainUpdateFunc)(GasEmitter*, GasGrain*);
 typedef void (GasBase::*CollisionFunc)(GasEmitter*, GasGrain*);
 typedef void (GasBase::*EmitterUpdateFunc)(GasEmitter*);
 typedef BOOL (GasBase::*ConeAffectFunc)(GasEmitter*, GasGrain*, Vec*, Vec*, Vec*, f32, f32);
-typedef void (*GasPTMFPlaceholder2)(f32 a, f32 b, f32 c);
+typedef f32 (*GasPTMFPlaceholder2)(f32 a, f32 b, f32 c);
 
 struct GasEmitter {
     /* 0x000 */ u8 _000[0x0C];
