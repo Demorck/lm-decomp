@@ -21,6 +21,28 @@ static u8 lbl_80377900[0x400] ATTRIBUTE_ALIGN(32) = {
 #include "dust/lbl_80377900.inc"
 };
 
+GrainParam Dust::sGrainParams[5] = {
+    {{0.3f, 1.0f, 0.0f}, 1.07f, 140, 3.0f, 0.0217f, 0.0003f, 0.98f, 0.93f, -1, 20, 1.0f, 5, 3, {80.0f, 80.0f,
+     100.0f}, 3.2f, 0.34f, 998.0f, 0.2f, 0.05f, 0.029f, 500.0f, 207, 91, {0x96, 0x96, 0x96, 0xCF}, 60.0f, 300.0f,
+     850.0f, 0, 0, 5, 0.1271f, 4, 18.0f, 1.0f, 10.0f, 0.2f, 0.2f, 0.22f, 0.5f, 1.0357f, 1.035f, 0.0f, 0.0f},
+
+    {{0.3f, 1.0f, 0.0f}, 0.8f, 210, 3.0f, 0.0217f, 0.0003f, 0.97f, 0.93f, -1, 20, 1.0f, 5, 3, {80.0f, 80.0f,
+     100.0f}, 3.2f, 0.3f, 998.0f, 0.2f, 0.05f, 0.029f, 500.0f, 207, 91, {0x96, 0x96, 0x96, 0xCF}, 60.0f, 300.0f,
+     850.0f, 0, 0, 5, 0.114f, 4, 18.0f, 1.0f, 10.0f, 0.2f, 0.24f, 0.22f, 0.5f, 1.489f, 1.035f, 0.0f, 0.0f},
+
+    {{0.3f, 2.0f, 0.0f}, 0.93f, 370, 3.0f, 0.0217f, 0.0003f, 0.97f, 0.93f, -1, 20, 1.0f, 5, 3, {80.0f, 80.0f,
+     100.0f}, 3.2f, 0.27f, 998.0f, 0.2f, 0.05f, 0.029f, 500.0f, 207, 91, {0x96, 0x96, 0x96, 0xCF}, 60.0f, 300.0f,
+     850.0f, 0, 0, 5, 0.106f, 5, 18.0f, 3.0f, 10.0f, 0.18f, 0.1f, 0.22f, 0.5f, 1.611f, 1.0085f, 0.0f, 0.0f},
+
+    {{0.3f, 3.0f, 0.0f}, 1.37f, 510, 3.0f, 0.0175f, 0.0003f, 0.97f, 0.93f, -1, 20, 1.0f, 5, 3, {80.0f, 80.0f,
+     100.0f}, 3.2f, 0.2f, 998.0f, 0.2f, 0.05f, 0.029f, 500.0f, 207, 91, {0x96, 0x96, 0x96, 0xCF}, 60.0f, 300.0f,
+     850.0f, 0, 0, 5, 0.169f, 3, 18.0f, 6.0f, 10.0f, 0.1f, 0.327f, 0.22f, 0.5f, 1.48f, 1.0085f, 0.0f, 0.0f},
+
+    {{0.3f, 1.0f, 0.0f}, 1.4f, 1300, 3.0f, 0.0175f, 0.0003f, 0.97f, 0.93f, -1, 20, 1.0f, 5, 3, {80.0f, 80.0f,
+     100.0f}, 3.2f, 0.2f, 998.0f, 0.2f, 0.05f, 0.029f, 500.0f, 207, 91, {0x96, 0x96, 0x96, 0xCF}, 60.0f, 300.0f,
+     850.0f, 0, 0, 5, 0.169f, 3, 18.0f, 6.0f, 10.0f, 0.1f, 0.327f, 0.22f, 0.5f, 1.48f, 1.0085f, 0.0f, 0.0f},
+};
+
 Dust sDust;
 static DustlevelMgr sDustlevelMgr;
 
@@ -35,7 +57,7 @@ Dust::Dust() {
     _45C = 0.98f;
     _460 = 0.36f;
     _464 = sGrainParams;
-    mBaseLevel = 0;
+    mBaseType = 0;
     _468 = &gZeroVec;
     _46C = &gZeroVec;
     _470 = 0.0f;
@@ -79,7 +101,7 @@ void Dust::fn_8012E350() {
                 emitter->_148->mSpeed *= 2.0f;
             }
 
-            u8 level = count + mBaseLevel;
+            u8 level = count + mBaseType;
             if (level > 5) {
                 level = 5;
             }
@@ -125,16 +147,66 @@ void Dust::fn_8012E350() {
                 emitter->_148->mSpeed *= 2.0f;
             }
 
-            u8 level = count + mBaseLevel;
-            if (level > 5) {
-                level = 5;
+            u8 type = count + mBaseType;
+            if (type > 5) {
+                type = 5;
             }
             
-            fn_8012E614(emitter, level, _454->_5C);
+            fn_8012E614(emitter, type, _454->_5C);
         }
     }
 }
 
+void Dust::fn_8012E614(GasEmitter* emitter, u8 type, u8 param2) {
+    Vec pos;
+    f32 funk;
+
+    emitter->_038 = type;
+    emitter->mParam = sGrainParams[type - 1];
+    calcForceThreshold(emitter);
+    emitter->mIsActive = true;
+
+    GrainParam* param = &emitter->mParam;
+    Vec size = param->_34;
+    u16 countX = 6;
+    u16 countZ = 6;
+
+    if (param2) {
+        PSVECScale(&size, &size, lbl_804D5A08);
+        countX = 3;
+        countZ = 3;
+    }
+
+    
+    f32 halfX = 0.5f * size.x;
+    f32 halfZ = 0.5f * size.z;
+    f32 startX = -halfX;
+    f32 startZ = -halfZ;
+    f32 divX = countX - 1;
+    f32 divZ = countZ - 1;
+    f32 stepX = size.x / divX;
+    f32 stepZ = size.z / divZ;
+
+    emitter->mInitVel.x = param->_90 * emitter->_148->mSpeed;
+    emitter->mInitVel.y = emitter->_ptmf1B0(emitter->_148->mSpeed, param->_88, param->_8C);
+    emitter->mInitVel.z = param->_90 * emitter->_148->mSpeed;
+    param->_A4 = 0.0f;
+    param->_A0 = param->_0C * param->_94;
+    emitter->mSpawnPos = *emitter->_148->mPos;
+    emitter->mSpawnPos.x += emitter->_148->mDir.x * param->mCurrentVelRange.x;
+    emitter->mSpawnPos.x += param->mCurrentVelRange.z;
+    emitter->mSpawnPos.y += param->mCurrentVelRange.y;
+
+    for (u16 z = 0; z < countZ; z++) {
+        funk = 0.5f * (z * stepZ);
+        for (u16 x = 0; x < countX; x++) {
+            pos.x = emitter->mSpawnPos.x + (startX + 0.5f * (x * stepX) * (1.0f + randF()));
+            pos.y = emitter->mSpawnPos.y;
+            pos.z = emitter->mSpawnPos.z + (startZ + funk * (1.0f + randF()));
+            fn_8012F724(emitter, param, &pos);
+        }
+    }
+}
 
 void Dust::update() {
     if (mIsDisabled != 0) return;

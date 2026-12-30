@@ -14,7 +14,9 @@ public:
 
     void fn_8012E350();
     void fn_8012E614(GasEmitter*, u8, u8);
+
     GasEmitter* fn_8012F25C();
+    bool fn_8012F724(GasEmitter*, GrainParam*, Vec*);
     void update();
 
     // 1 = Mansion dust (luigi step, dust sucked by the poltergust, etc)
@@ -28,7 +30,7 @@ public:
     /* 0x468 */ Vec* _468;
     /* 0x46C */ Vec* _46C;
     /* 0x470 */ f32 _470;
-    /* 0x474 */ u32 mBaseLevel;
+    /* 0x474 */ u32 mBaseType;
 };
 
 struct DustlevelParam {
