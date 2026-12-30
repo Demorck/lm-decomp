@@ -2,6 +2,8 @@
 #include "Koga/GameModeUtil.hpp"
 #include "Sato/GasEffect.hpp"
 #include "Sato/saGrainControl.hpp"
+#include "System/MathUtils.hpp"
+#include "macros.h"
 #include <dolphin/mtx.h>
 
 u16* fn_8001CEAC(u32, u32);
@@ -10,6 +12,9 @@ u8 fn_8002EC58(u32);
 // From GasEffect.cpp
 f32 fn_8012BEC8(f32, f32, f32);
 f32 fn_8012BED4(f32, f32, f32);
+
+dummy_float_data()
+enemies_float_data()
 
 static f32 lbl_804D5A00 = 60.0f;
 static f32 lbl_804D5A04 = 0.085f;
@@ -203,9 +208,47 @@ void Dust::fn_8012E614(GasEmitter* emitter, u8 type, u8 param2) {
             pos.x = emitter->mSpawnPos.x + (startX + 0.5f * (x * stepX) * (1.0f + randF()));
             pos.y = emitter->mSpawnPos.y;
             pos.z = emitter->mSpawnPos.z + (startZ + funk * (1.0f + randF()));
-            fn_8012F724(emitter, param, &pos);
+            spawnGrainAt(emitter, param, &pos);
         }
     }
+}
+
+
+bool Dust::spawnGrainAt(GasEmitter* emitter, GrainParam* param, Vec* pos) {
+    if (addGrainToEmitter(emitter, takeFreeGrain()) == 1) {
+        GasGrain* grain = emitter->mGrainList.mHead->mPrev;
+        grain->mPos = *pos;
+
+        Vec vel;
+        Vec dir;
+        PSVECSubtract(pos, &emitter->mSpawnPos, &vel);
+        if (VECMag(&vel) > 0.0f) PSVECNormalize(&vel, &dir);
+
+        PSVECScale(&dir, &vel, emitter->mInitVel.x + param->mVelRange.x * randS());
+        vel.y = emitter->mInitVel.y + param->mVelRange.y * randF();
+
+        grain->mAccel = gZeroVec;
+        grain->mVel = vel;
+        grain->_40 = 0;
+        grain->_44 = 0;
+        grain->mLifeTime = param->mLifeTime;
+        grain->mSinAngle = 65535.0f * randF();
+        grain->mAngularVel = param->mAngularVelRange * (1.0f - 2.0f * randF());
+        grain->mAngle = 360.0f * randF();
+        grain->_30 = 0.0f;
+        grain->mScale = 0.0f;
+        grain->_3C = 1.0f;
+        if (randS() >= 0.0f) {
+            grain->_34 = 1.0f;
+        } else {
+            grain->_34 = -1.0f;
+        }
+        grain->mState = GAS_INACTIVE;
+
+        return true;
+    }
+    
+    return false;
 }
 
 void Dust::update() {

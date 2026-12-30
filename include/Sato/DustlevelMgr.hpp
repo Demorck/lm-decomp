@@ -16,7 +16,7 @@ public:
     void fn_8012E614(GasEmitter*, u8, u8);
 
     GasEmitter* fn_8012F25C();
-    bool fn_8012F724(GasEmitter*, GrainParam*, Vec*);
+    bool spawnGrainAt(GasEmitter*, GrainParam*, Vec*);
     void update();
 
     // 1 = Mansion dust (luigi step, dust sucked by the poltergust, etc)
